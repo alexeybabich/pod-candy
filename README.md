@@ -49,3 +49,7 @@ Example tags:
 - **Scripts find elements by `data-pc="…"` attributes, not by classes.** Client‑First classes can be renamed in Webflow without breaking scripts.
 - **CSS that must be visible in the Webflow Designer canvas** lives in the site's *Global Styles* embed instead; it's noted in this README when that happens.
 - Plain CSS and JavaScript, no build step.
+
+## License
+
+[MIT](LICENSE) © 2026 Alexey Babich
