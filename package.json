@@ -1,0 +1,7 @@
+{
+  "name": "pod-candy-code",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom CSS and JS for the Pod Candy Webflow site, served as a static app from Webflow Cloud.",
+  "license": "MIT"
+}
