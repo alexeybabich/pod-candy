@@ -8,6 +8,12 @@
  * Behaviour (grouping, swipe, keyboard, Esc) stays native.
  */
 
+/* Keep room for the page scrollbar, so the page doesn't shift
+   when the lightbox opens and Webflow hides the scrollbar */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* Hide the thumbnail strip */
 .w-lightbox-strip {
   display: none;
