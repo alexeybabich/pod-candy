@@ -10,8 +10,8 @@ The repo is deployed to **Webflow Cloud** as a no‑framework static app (`webfl
 Every push to `main` deploys automatically. Files are served from the site's own domain under the mount path:
 
 ```
-https://<site-domain>/code/css/lightbox.css
-https://<site-domain>/code/js/express.js
+https://pod-candy.webflow.io/code/css/lightbox.css
+https://pod-candy.webflow.io/code/js/express.js
 ```
 
 Deploying code doesn't require republishing the Webflow site, and publishing the site doesn't redeploy the code.
@@ -33,14 +33,14 @@ webflow.json       Webflow Cloud config (static app)
 |---|---|---|
 | `css/lightbox.css` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Inside `<head>` |
 
-Example tags:
+Example tags. Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
 
 ```html
 <!-- Page Settings → Inside <head> -->
-<link rel="stylesheet" href="/code/css/lightbox.css">
+<link rel="stylesheet" href="https://pod-candy.webflow.io/code/css/lightbox.css">
 
 <!-- Page Settings → Before </body> -->
-<script defer src="/code/js/express.js"></script>
+<script defer src="https://pod-candy.webflow.io/code/js/express.js"></script>
 ```
 
 ## Conventions
