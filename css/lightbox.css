@@ -16,6 +16,7 @@
 /* Let the photo use the freed-up space at the bottom */
 .w-lightbox-content {
   height: 100vh;
+  margin-top: 0; /* Webflow adds 2vh on screens ≥768px, which pushed the photo down and caused a scrollbar */
 }
 
 .w-lightbox-view {
