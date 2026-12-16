@@ -1,0 +1,107 @@
+/*
+ * Pod Candy — Look page photo lightbox
+ * Page: Gallery Template (/looks/*)
+ *
+ * Restyles Webflow's native Lightbox (w-lightbox-*) to match the Figma design:
+ * - no thumbnail strip
+ * - round outlined close and arrow buttons
+ * Behaviour (grouping, swipe, keyboard, Esc) stays native.
+ */
+
+/* Hide the thumbnail strip */
+.w-lightbox-strip {
+  display: none;
+}
+
+/* Let the photo use the freed-up space at the bottom */
+.w-lightbox-content {
+  height: 100vh;
+}
+
+.w-lightbox-view {
+  height: 100vh;
+}
+
+.w-lightbox-view::before {
+  height: 100vh;
+}
+
+.w-lightbox-group,
+.w-lightbox-group .w-lightbox-view,
+.w-lightbox-group .w-lightbox-view::before {
+  height: 100vh;
+}
+
+.w-lightbox-image,
+.w-lightbox-group .w-lightbox-image {
+  max-height: 100vh;
+}
+
+/* Shared look for close and arrows: 48px circle, 1px outline */
+.w-lightbox-close,
+.w-lightbox-left,
+.w-lightbox-right {
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background-size: 0.875rem;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 1;
+  transition: border-color 0.2s ease;
+}
+
+.w-lightbox-close:hover,
+.w-lightbox-left:hover,
+.w-lightbox-right:hover {
+  border-color: #f4f2ee;
+}
+
+/* Close: top right, 40px from the edges */
+.w-lightbox-close {
+  top: 2.5rem;
+  right: 2.5rem;
+  padding: 0;
+  background-size: 0.75rem;
+}
+
+/* Arrows: vertically centred, 40px from the edges */
+.w-lightbox-left,
+.w-lightbox-right,
+.w-lightbox-group .w-lightbox-left,
+.w-lightbox-group .w-lightbox-right {
+  top: 50%;
+  bottom: auto;
+  height: 3rem;
+  margin-top: -1.5rem;
+}
+
+.w-lightbox-left {
+  left: 2.5rem;
+}
+
+.w-lightbox-right {
+  right: 2.5rem;
+}
+
+/* Hidden arrow at the first / last photo stays hidden */
+.w-lightbox-inactive {
+  display: none;
+}
+
+/* Small screens: tighter edges */
+@media screen and (max-width: 767px) {
+  .w-lightbox-close {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .w-lightbox-left {
+    left: 1rem;
+  }
+
+  .w-lightbox-right {
+    right: 1rem;
+  }
+}
