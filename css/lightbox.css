@@ -32,9 +32,21 @@
   height: 100vh;
 }
 
+/* Photo touches the screen edges: full height or full width, whichever comes first */
 .w-lightbox-image,
 .w-lightbox-group .w-lightbox-image {
+  max-width: 100vw;
   max-height: 100vh;
+  vertical-align: top;
+}
+
+/* No scrollbar: drop the inline-block line gap and never scroll the backdrop */
+.w-lightbox-view {
+  line-height: 0;
+}
+
+.w-lightbox-backdrop {
+  overflow: hidden;
 }
 
 /* Shared look for close and arrows: 48px circle, 1px outline */
