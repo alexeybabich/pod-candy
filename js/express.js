@@ -97,8 +97,17 @@
     led: pc('layer-led'),
     name: pc('name'),
     spec: pc('spec'),
-    price: pc('price')
+    price: pc('price'),
+    note: pc('note'),
+    order: pc('order'),
+    customize: pc('customize')
   };
+
+  // Base targets of the two buttons as set in Webflow (/checkout, /custom)
+  var linkBase = {};
+  ['order', 'customize'].forEach(function (k) {
+    if (ui[k]) linkBase[k] = ui[k].getAttribute('href') || '';
+  });
 
   // Webflow may render the custom checkbox as a div next to a hidden input
   var finishLabel = ui.finish ? ui.finish.closest('label') || ui.finish.parentElement : null;
@@ -164,6 +173,38 @@
     return '$' + n.toLocaleString('en-US');
   }
 
+  // Ship date, Austin time. Express orders are painted within 24 hours on
+  // business days: an order placed on a business day before 2 pm ships the
+  // next business day; later, or on a weekend, it ships one business day after.
+  // Public holidays are not taken into account.
+  var STUDIO_TZ = 'America/Chicago';
+  var CUTOFF_HOUR = 14;
+  function shipDate() {
+    var parts = {};
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: STUDIO_TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23'
+    }).formatToParts(new Date()).forEach(function (p) { parts[p.type] = Number(p.value); });
+    var day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+    var isBusiness = function (d) { var w = d.getUTCDay(); return w !== 0 && w !== 6; };
+    var nextBusiness = function (d) {
+      do { d.setUTCDate(d.getUTCDate() + 1); } while (!isBusiness(d));
+      return d;
+    };
+    var ship = nextBusiness(new Date(day));
+    if (!isBusiness(day) || parts.hour >= CUTOFF_HOUR) ship = nextBusiness(ship);
+    return ship.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  function withSelection(base) {
+    if (!base) return base;
+    var url = new URL(base, location.origin);
+    url.searchParams.set('from', 'express');
+    url.searchParams.set('model', state.model);
+    url.searchParams.set('color', state.color);
+    url.searchParams.set('finish', state.finish);
+    return url.pathname + url.search;
+  }
+
   function render() {
     var c = current();
 
@@ -175,6 +216,8 @@
     if (ui.name) ui.name.textContent = c.color.name;
     if (ui.spec) ui.spec.textContent = c.paint.name + ' · ' + c.finish.name;
     if (ui.price) ui.price.textContent = money(c.total);
+    if (ui.order) ui.order.setAttribute('href', withSelection(linkBase.order));
+    if (ui.customize) ui.customize.setAttribute('href', withSelection(linkBase.customize));
     preview.setAttribute('aria-label',
       c.model.name + ' in ' + c.paint.name + ' ' + c.color.name + ', ' + c.finish.name + ' finish');
 
@@ -273,6 +316,11 @@
   }
 
   // ---- Start ----------------------------------------------------------------
+
+  if (ui.note) {
+    var noteBase = ui.note.textContent.trim();
+    ui.note.textContent = 'Ships ' + shipDate() + (noteBase ? ' · ' + noteBase : '');
+  }
 
   render();
 

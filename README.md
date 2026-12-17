@@ -65,6 +65,42 @@ Webflow serves Express with the default color (Petrol) already in the markup. Wh
 </script>
 ```
 
+## Express: how to add a color, model or paint type
+
+Express reads everything from the CMS, so most additions need no code and no Designer work.
+
+**Price** = model *Base Price USD* + paint type *Surcharge USD* + finish *Surcharge USD*.
+**Preview** = color fill (the color's *Swatch Color*) + the shading layer from *Renders* for this model × paint type × finish + the model's *Inside Render* and *LED Render*.
+
+### New color — CMS only
+1. **Colors** → new item: *Name*, *Slug*, *Swatch Color*, *Paint Type*, *Swatch Order*.
+2. Publish. The swatch appears in its paint tab, sorted by *Swatch Order*.
+
+### New model — CMS only
+1. **Models** → new item: *Name*, *Slug*, *Base Price USD*, *Inside Render*, *LED Render*.
+2. **Renders** → one item per paint type × finish for this model (6 today), each with its transparent shading layer in *Image*.
+3. Publish. The model appears in the Model select.
+
+All layers of one model share the same canvas size and position, so they stack exactly.
+
+### New finish — CMS only
+1. **Finishes** → new item with *Surcharge USD*.
+2. **Renders** → one item per model × paint type for this finish.
+3. The Matte switch is an on/off control, so a third finish also needs a different control — that's a design change.
+
+### New paint type — CMS + one Designer step
+1. **Paint Types** → new item with *Surcharge USD*.
+2. **Renders** → one item per model × finish for this paint type.
+3. **Designer, Express page** — the paint tabs are native Webflow Tabs and can't be generated from the CMS:
+   duplicate a tab and its pane, rename the tab, set the tab link's `data-pc-paint` attribute to the new paint slug,
+   and in the pane's Collection List change the filter to *Paint Type = new paint* and the swatch item's
+   `data-pc-paint` attribute to the same slug.
+
+### URL
+Express keeps its state in the URL: `/express?model=airpods-2&color=metallic-petrol&finish=gloss`.
+*Order now* and *Customize* pass the same selection on: `/checkout?from=express&model=…&color=…&finish=…`.
+The ship date under the price is calculated in Austin time: before 2 pm on a business day it's the next business day, otherwise one more. Public holidays are ignored.
+
 ## Local development
 
 Test scripts on the **published** site while serving them from your machine — no commit needed for each change.
