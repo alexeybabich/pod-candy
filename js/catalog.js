@@ -1,0 +1,109 @@
+/*
+ * Pod Candy — catalog
+ * Shared by the order-flow pages (Custom, Checkout, Order Confirmation).
+ * Loaded before the page script: data-pc-entry="catalog,custom".
+ *
+ * Reads the hidden CMS lists inside [data-pc="catalog"]:
+ *   [data-pc="model-data"]   data-pc-model, -name, -price; images [data-pc="inside"], [data-pc="led"]
+ *   [data-pc="render-data"]  data-pc-model, -paint, -paint-name, -paint-price,
+ *                            -finish, -finish-name, -finish-price; image [data-pc="shade"]
+ *   [data-pc="color-data"]   data-pc-color, -name, -paint; the color is the background
+ *                            of the child [data-pc="color-hex"] (bound in Designer)
+ *   [data-pc="look-data"]    data-pc-look, -name, -price, -order; image [data-pc="look-photo"]
+ *
+ * Exposes window.PodCandy.catalog.
+ */
+(function () {
+  'use strict';
+
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var pc = function (name, root) { return (root || document).querySelector('[data-pc="' + name + '"]'); };
+  var attr = function (el, name) { return el ? el.getAttribute('data-pc-' + name) || '' : ''; };
+  var src = function (img) { return img ? img.getAttribute('src') || '' : ''; };
+  var num = function (v) { return Number(v) || 0; };
+
+  var models = {}, renders = {}, paints = {}, finishes = {}, colors = {}, looks = {};
+  var firstModel = '';
+
+  $$('[data-pc="model-data"]').forEach(function (el) {
+    var slug = attr(el, 'model');
+    if (!slug) return;
+    if (!firstModel) firstModel = slug;
+    models[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), inside: src(pc('inside', el)), led: src(pc('led', el)) };
+  });
+
+  $$('[data-pc="render-data"]').forEach(function (el) {
+    renders[[attr(el, 'model'), attr(el, 'paint'), attr(el, 'finish')].join('|')] = src(pc('shade', el));
+    paints[attr(el, 'paint')] = { slug: attr(el, 'paint'), name: attr(el, 'paint-name'), price: num(attr(el, 'paint-price')) };
+    finishes[attr(el, 'finish')] = { slug: attr(el, 'finish'), name: attr(el, 'finish-name'), price: num(attr(el, 'finish-price')) };
+  });
+
+  $$('[data-pc="color-data"]').forEach(function (el) {
+    var slug = attr(el, 'color');
+    if (!slug) return;
+    var dot = pc('color-hex', el);
+    colors[slug] = { slug: slug, name: attr(el, 'name'), paint: attr(el, 'paint'), hex: dot ? getComputedStyle(dot).backgroundColor : '' };
+  });
+
+  $$('[data-pc="look-data"]').forEach(function (el) {
+    var slug = attr(el, 'look');
+    if (!slug) return;
+    looks[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), order: num(attr(el, 'order')), photo: src(pc('look-photo', el)) };
+  });
+
+  // An Express selection, resolved against the CMS. Returns null if it isn't valid.
+  function express(params) {
+    var color = colors[params.get('color')];
+    if (!color) return null;
+    var model = models[params.get('model')] || models[firstModel];
+    var finish = finishes[params.get('finish')] || finishes.gloss;
+    var paint = paints[color.paint];
+    if (!model || !finish || !paint) return null;
+    return {
+      model: model, color: color, paint: paint, finish: finish,
+      total: model.price + paint.price + finish.price,
+      shade: renders[[model.slug, paint.slug, finish.slug].join('|')] || ''
+    };
+  }
+
+  function look(params) {
+    return looks[params.get('look')] || null;
+  }
+
+  function money(n, cents) {
+    return '$' + n.toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
+  }
+
+  // Swap an image's source after it has loaded, so it never flashes empty.
+  function setImage(img, url, done) {
+    done = done || function () {};
+    if (!img || !url) return done();
+    var pre = new Image();
+    pre.onload = function () {
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+      img.setAttribute('src', url);
+      done();
+    };
+    pre.onerror = done;
+    pre.src = url;
+  }
+
+  // Paint a layered render (fill + shade + inside + led) inside root.
+  function paintRender(root, sel, done) {
+    if (!root || !sel) return done && done();
+    var fill = pc('fill', root);
+    if (fill && sel.color.hex) fill.style.backgroundColor = sel.color.hex;
+    var pending = 3;
+    var one = function () { if (--pending === 0 && done) done(); };
+    setImage(pc('layer-shade', root), sel.shade, one);
+    setImage(pc('layer-inside', root), sel.model.inside, one);
+    setImage(pc('layer-led', root), sel.model.led, one);
+  }
+
+  window.PodCandy = window.PodCandy || {};
+  window.PodCandy.catalog = {
+    models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks,
+    express: express, look: look, money: money, setImage: setImage, paintRender: paintRender
+  };
+})();

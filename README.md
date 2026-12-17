@@ -24,6 +24,9 @@ css/
 js/
   loader.js        Loads a page script from Webflow Cloud, or from localhost in dev mode
   express.js       Express page — configurator
+  catalog.js       Shared CMS data reader for the order flow (Custom, Checkout, Order Confirmation)
+  custom.js        Custom page — shows the starting point passed from Express or a gallery look
+  look.js          Look page — passes the look's slug to Order and Customize
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)
 ```
@@ -34,6 +37,8 @@ webflow.json       Webflow Cloud config (static app)
 |---|---|---|
 | `css/lightbox.css` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Inside `<head>` |
 | `js/loader.js` → `express.js` | Express (`/express`) | Page Settings → Custom Code → Before `</body>` |
+| `js/loader.js` → `catalog.js`, `custom.js` | Custom (`/custom`) | Page Settings → Custom Code → Before `</body>` |
+| `js/loader.js` → `look.js` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Before `</body>` |
 
 Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
 
@@ -70,6 +75,33 @@ It must be inline in `<head>` so it applies before the first paint. A wrong comb
   }
 </script>
 ```
+
+### Custom: starting point
+
+`/custom` shows "Not sure where to start?". With `?from=express&model=…&color=…&finish=…` or `?from=look&look=<slug>`
+it shows the chosen starting point instead (render or look photo, base price, Change / Back to look).
+The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, Renders, Colors, Gallery lists).
+
+```html
+<!-- Custom → Page Settings → Inside <head> -->
+<style>
+  [data-pc="custom-from"], [data-pc="note-from"] { display: none; }
+  .pc-from [data-pc="custom-from"] { display: flex; }
+  .pc-from [data-pc="note-from"] { display: block; }
+  .pc-from [data-pc="custom-start"], .pc-from [data-pc="custom-start-intro"], .pc-from [data-pc="note-start"] { display: none; }
+  .pc-wait [data-pc="custom-from"] { opacity: 0; }
+  [data-pc="custom-from"] { transition: opacity .25s ease; }
+</style>
+<script>
+  if (/[?&]from=(express|look)(&|$)/.test(location.search)) {
+    document.documentElement.classList.add('pc-from', 'pc-wait');
+  }
+</script>
+
+<!-- Custom → Page Settings → Before </body> -->
+<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,custom"></script>
+```
+
 
 ## Express: how to add a color, model or paint type
 
