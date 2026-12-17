@@ -35,10 +35,17 @@
     dev = flag === '1';
   }
 
+  // If the page script can't load at all, show whatever a page hid while
+  // waiting for it (see the Express <head> snippet in README).
+  function giveUp() {
+    document.documentElement.classList.remove('pc-wait');
+    console.warn('[pod-candy] could not load ' + entry + '.js');
+  }
+
   function load(base, bust, onError) {
     var s = document.createElement('script');
     s.src = base + '/js/' + entry + '.js' + (bust ? '?t=' + Date.now() : '');
-    if (onError) s.onerror = onError;
+    s.onerror = onError || giveUp;
     document.body.appendChild(s);
   }
 

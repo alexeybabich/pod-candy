@@ -18,6 +18,15 @@
  */
 (function () {
   'use strict';
+  try {
+    init();
+  } catch (e) {
+    // A broken script must not leave the configurator hidden
+    document.documentElement.classList.remove('pc-wait');
+    throw e;
+  }
+
+  function init() {
 
   var DEFAULTS = { color: 'metallic-petrol', finish: 'gloss' };
 
@@ -142,7 +151,8 @@
 
   // The <head> snippet hides the configurable parts (class "pc-wait") when the
   // URL carries a selection, so the default Petrol never flashes. Reveal them
-  // once the first render, including the shading layer, is in place.
+  // only once the first render, including the shading layer, is in place:
+  // never show a wrong combination, however slow the image is.
   var revealed = false;
   function reveal() {
     if (revealed) return;
@@ -265,7 +275,6 @@
   // ---- Start ----------------------------------------------------------------
 
   render();
-  setTimeout(reveal, 1500); // don't wait forever for a slow image
 
   // Tabs are wired by webflow.js, so switch the tab once Webflow is ready
   window.Webflow = window.Webflow || [];
@@ -275,4 +284,5 @@
 
   if ('requestIdleCallback' in window) requestIdleCallback(preloadModel);
   else setTimeout(preloadModel, 1500);
+  }
 })();

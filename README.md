@@ -49,7 +49,7 @@ Page scripts are never linked directly: each page links `loader.js` and names it
 
 ### Express: no flash of the default color
 
-Webflow serves Express with the default color (Petrol) already in the markup. When the URL carries a selection (`?color=…`), this inline snippet hides the configurable parts until `express.js` has rendered the right one. It must be inline in `<head>` so it applies before the first paint; it shows everything after 3 s even if the script never loads.
+Webflow serves Express with the default color (Petrol) already in the markup. When the URL carries a selection (`?color=…`), this inline snippet hides the configurable parts until `express.js` has rendered the right combination, shading layer included. It must be inline in `<head>` so it applies before the first paint. A wrong combination is never shown: the parts stay hidden until the right one is ready, and are revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
 
 ```html
 <!-- Express → Page Settings → Inside <head> -->
@@ -60,9 +60,7 @@ Webflow serves Express with the default color (Petrol) already in the markup. Wh
 </style>
 <script>
   if (/[?&](color|finish|model)=/.test(location.search)) {
-    var pcRoot = document.documentElement;
-    pcRoot.classList.add('pc-wait');
-    setTimeout(function () { pcRoot.classList.remove('pc-wait'); }, 3000);
+    document.documentElement.classList.add('pc-wait');
   }
 </script>
 ```
