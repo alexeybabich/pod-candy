@@ -39,6 +39,7 @@
   // waiting for it (see the Express <head> snippet in README).
   function giveUp() {
     document.documentElement.classList.remove('pc-wait');
+    document.documentElement.classList.add('pc-ready');
     console.warn('[pod-candy] could not load ' + entry + '.js');
   }
 

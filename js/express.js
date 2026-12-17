@@ -23,6 +23,7 @@
   } catch (e) {
     // A broken script must not leave the configurator hidden
     document.documentElement.classList.remove('pc-wait');
+    document.documentElement.classList.add('pc-ready');
     throw e;
   }
 
@@ -83,6 +84,7 @@
   if (!modelOrder.length || !Object.keys(colors).length) {
     console.warn('[pod-candy] express: CMS data not found on the page');
     document.documentElement.classList.remove('pc-wait');
+    document.documentElement.classList.add('pc-ready');
     return;
   }
 
@@ -216,6 +218,9 @@
     if (ui.name) ui.name.textContent = c.color.name;
     if (ui.spec) ui.spec.textContent = c.paint.name + ' · ' + c.finish.name;
     if (ui.price) ui.price.textContent = money(c.total);
+    // The price in the markup is a placeholder (the CMS holds only its parts):
+    // the <head> snippet keeps it hidden until the real total is in place.
+    document.documentElement.classList.add('pc-ready');
     if (ui.order) ui.order.setAttribute('href', withSelection(linkBase.order));
     if (ui.customize) ui.customize.setAttribute('href', withSelection(linkBase.customize));
     preview.setAttribute('aria-label',

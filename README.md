@@ -47,15 +47,21 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 
 Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
 
-### Express: no flash of the default color
+### Express: no flash of the default color or price
 
-Webflow serves Express with the default color (Petrol) already in the markup. When the URL carries a selection (`?color=…`), this inline snippet hides the configurable parts until `express.js` has rendered the right combination, shading layer included. It must be inline in `<head>` so it applies before the first paint. A wrong combination is never shown: the parts stay hidden until the right one is ready, and are revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
+Webflow serves Express with the default color (Petrol) and a placeholder price already in the markup.
+This inline snippet keeps them from flashing:
+
+- the **price** is always hidden until `express.js` has calculated it (the CMS holds only its parts, so the markup can't show the real total);
+- when the URL carries a selection (`?color=…`), the **preview, name and spec** are hidden too, until the right combination is rendered, shading layer included.
+
+It must be inline in `<head>` so it applies before the first paint. A wrong combination or price is never shown; everything is revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
 
 ```html
 <!-- Express → Page Settings → Inside <head> -->
 <style>
-  .pc-wait [data-pc="preview"], .pc-wait [data-pc="name"],
-  .pc-wait [data-pc="spec"], .pc-wait [data-pc="price"] { opacity: 0; }
+  html:not(.pc-ready) [data-pc="price"],
+  .pc-wait [data-pc="preview"], .pc-wait [data-pc="name"], .pc-wait [data-pc="spec"] { opacity: 0; }
   [data-pc="preview"], [data-pc="name"], [data-pc="spec"], [data-pc="price"] { transition: opacity .25s ease; }
 </style>
 <script>
