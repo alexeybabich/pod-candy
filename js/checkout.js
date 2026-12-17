@@ -9,8 +9,9 @@
  *                                              a custom design: only the deposit is due now
  * Without a valid source the page shows the default Paint Express case (Petrol, Gloss).
  *
- * Shipping comes from the destination select (Shipping Destinations in the CMS) and
- * updates the totals. Deposit amount and tax rate are attributes on the summary block
+ * Shipping comes from the destination select. Webflow can't fill a select from the CMS,
+ * so its options are rebuilt here from Shipping Destinations (by Sort Order); changing
+ * it updates the totals. Deposit amount and tax rate are attributes on the summary block
  * (data-pc-deposit, data-pc-tax in %), editable in the Designer.
  *
  * "Pay & order now" passes the order on to Order Confirmation.
@@ -165,6 +166,12 @@
       if (ui.pay) ui.pay.setAttribute('href', payBase + '?' + order.toString());
     }
 
+    if (ui.select && cat.destList.length) {
+      ui.select.innerHTML = '';
+      cat.destList.forEach(function (d) { ui.select.add(new Option(d.name, d.slug)); });
+      var wanted = cat.dest(params.get('dest'));
+      if (wanted) ui.select.value = wanted.slug;
+    }
     if (ui.select) ui.select.addEventListener('change', update);
     update();
   }

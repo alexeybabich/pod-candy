@@ -10,7 +10,7 @@
  *   [data-pc="color-data"]   data-pc-color, -name, -paint; the color is the background
  *                            of the child [data-pc="color-hex"] (bound in Designer)
  *   [data-pc="look-data"]    data-pc-look, -name, -price, -order; image [data-pc="look-photo"]
- *   [data-pc="dest-data"]    data-pc-dest, -name, -price, -text (Shipping Destinations; optional)
+ *   [data-pc="dest-data"]    data-pc-dest, -name, -price, -text, -order (Shipping Destinations; optional)
  *
  * Exposes window.PodCandy.catalog.
  */
@@ -56,9 +56,10 @@
   $$('[data-pc="dest-data"]').forEach(function (el) {
     var slug = attr(el, 'dest');
     if (!slug) return;
-    dests[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), text: attr(el, 'text') };
+    dests[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), text: attr(el, 'text'), order: num(attr(el, 'order')) };
     destList.push(dests[slug]);
   });
+  destList.sort(function (a, b) { return a.order - b.order; });
 
   // Find a destination by a select value: slug, name or option text.
   function dest(value) {
@@ -119,7 +120,7 @@
 
   window.PodCandy = window.PodCandy || {};
   window.PodCandy.catalog = {
-    models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests,
+    models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
     express: express, look: look, dest: dest, money: money, setImage: setImage, paintRender: paintRender
   };
 })();
