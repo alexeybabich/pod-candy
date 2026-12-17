@@ -47,6 +47,26 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 
 Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
 
+### Express: no flash of the default color
+
+Webflow serves Express with the default color (Petrol) already in the markup. When the URL carries a selection (`?color=…`), this inline snippet hides the configurable parts until `express.js` has rendered the right one. It must be inline in `<head>` so it applies before the first paint; it shows everything after 3 s even if the script never loads.
+
+```html
+<!-- Express → Page Settings → Inside <head> -->
+<style>
+  .pc-wait [data-pc="preview"], .pc-wait [data-pc="name"],
+  .pc-wait [data-pc="spec"], .pc-wait [data-pc="price"] { opacity: 0; }
+  [data-pc="preview"], [data-pc="name"], [data-pc="spec"], [data-pc="price"] { transition: opacity .25s ease; }
+</style>
+<script>
+  if (/[?&](color|finish|model)=/.test(location.search)) {
+    var pcRoot = document.documentElement;
+    pcRoot.classList.add('pc-wait');
+    setTimeout(function () { pcRoot.classList.remove('pc-wait'); }, 3000);
+  }
+</script>
+```
+
 ## Local development
 
 Test scripts on the **published** site while serving them from your machine — no commit needed for each change.

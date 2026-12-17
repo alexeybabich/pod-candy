@@ -73,6 +73,7 @@
 
   if (!modelOrder.length || !Object.keys(colors).length) {
     console.warn('[pod-candy] express: CMS data not found on the page');
+    document.documentElement.classList.remove('pc-wait');
     return;
   }
 
@@ -123,17 +124,30 @@
   // ---- Rendering ------------------------------------------------------------
 
   var loaded = {};
-  function swapImage(img, url) {
-    if (!img || !url || src(img) === url) return;
+  function swapImage(img, url, done) {
+    done = done || function () {};
+    if (!img || !url || src(img) === url) return done();
     var apply = function () {
       img.removeAttribute('srcset');
       img.removeAttribute('sizes');
       img.setAttribute('src', url);
+      done();
     };
     if (loaded[url]) return apply();
     var pre = new Image();
     pre.onload = function () { loaded[url] = true; apply(); };
+    pre.onerror = done;
     pre.src = url;
+  }
+
+  // The <head> snippet hides the configurable parts (class "pc-wait") when the
+  // URL carries a selection, so the default Petrol never flashes. Reveal them
+  // once the first render, including the shading layer, is in place.
+  var revealed = false;
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    document.documentElement.classList.remove('pc-wait');
   }
 
   function money(n) {
@@ -144,7 +158,7 @@
     var c = current();
 
     if (ui.fill && c.color.hex) ui.fill.style.backgroundColor = c.color.hex;
-    swapImage(ui.shade, c.shade);
+    swapImage(ui.shade, c.shade, reveal);
     swapImage(ui.inside, c.model.inside);
     swapImage(ui.led, c.model.led);
 
@@ -251,6 +265,7 @@
   // ---- Start ----------------------------------------------------------------
 
   render();
+  setTimeout(reveal, 1500); // don't wait forever for a slow image
 
   // Tabs are wired by webflow.js, so switch the tab once Webflow is ready
   window.Webflow = window.Webflow || [];
