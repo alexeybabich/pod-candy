@@ -26,6 +26,7 @@ js/
   express.js       Express page — configurator
   catalog.js       Shared CMS data reader for the order flow (Custom, Checkout, Order Confirmation)
   custom.js        Custom page — shows the starting point passed from Express or a gallery look
+  checkout.js      Checkout page — item, shipping, tax and total from the URL and the CMS
   look.js          Look page — passes the look's slug to Order and Customize
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)
@@ -38,6 +39,7 @@ webflow.json       Webflow Cloud config (static app)
 | `css/lightbox.css` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Inside `<head>` |
 | `js/loader.js` → `express.js` | Express (`/express`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `catalog.js`, `custom.js` | Custom (`/custom`) | Page Settings → Custom Code → Before `</body>` |
+| `js/loader.js` → `catalog.js`, `checkout.js` | Checkout (`/checkout`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `look.js` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Before `</body>` |
 
 Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
@@ -100,6 +102,32 @@ The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, 
 
 <!-- Custom → Page Settings → Before </body> -->
 <script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,custom"></script>
+```
+
+
+### Checkout: what is being ordered
+
+`/checkout?from=express&model=…&color=…&finish=…`, `?from=look&look=<slug>` or
+`?from=custom&base=express|look&…` (custom: only the deposit is due now). Without a valid source it shows
+the default Petrol case. Shipping comes from the destination select (Shipping Destinations); the deposit and
+the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="8.25"`.
+"Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation.
+
+```html
+<!-- Checkout → Page Settings → Inside <head> -->
+<style>
+  [data-pc="item-render"] { display: none; }
+  .pc-render [data-pc="item-render"] { display: block; }
+  .pc-render [data-pc="item-photo"] { display: none; }
+  .pc-wait [data-pc="summary"] { opacity: 0; }
+  [data-pc="summary"] { transition: opacity .25s ease; }
+</style>
+<script>
+  if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');
+</script>
+
+<!-- Checkout → Page Settings → Before </body> -->
+<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,checkout"></script>
 ```
 
 

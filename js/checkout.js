@@ -1,0 +1,171 @@
+/*
+ * Pod Candy — Checkout
+ * Page: Checkout (/checkout). Loaded after catalog.js: data-pc-entry="catalog,checkout".
+ *
+ * What is being ordered comes from the URL:
+ *   ?from=express&model=…&color=…&finish=…   a Paint Express case (price from the CMS formula)
+ *   ?from=look&look=<slug>                     a gallery look (price from Gallery)
+ *   ?from=custom&base=express&…  or  &base=look&look=…
+ *                                              a custom design: only the deposit is due now
+ * Without a valid source the page shows the default Paint Express case (Petrol, Gloss).
+ *
+ * Shipping comes from the destination select (Shipping Destinations in the CMS) and
+ * updates the totals. Deposit amount and tax rate are attributes on the summary block
+ * (data-pc-deposit, data-pc-tax in %), editable in the Designer.
+ *
+ * "Pay & order now" passes the order on to Order Confirmation.
+ */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var done = function () { root.classList.remove('pc-wait'); };
+
+  try {
+    init();
+  } catch (e) {
+    done();
+    throw e;
+  }
+
+  function init() {
+    var cat = window.PodCandy.catalog;
+    var pc = function (name) { return document.querySelector('[data-pc="' + name + '"]'); };
+    var setText = function (el, text) { if (el) el.textContent = text; };
+    var params = new URLSearchParams(location.search);
+    var from = params.get('from');
+
+    var ui = {
+      summary: pc('summary'),
+      render: pc('point-render'),
+      photo: pc('item-photo'),
+      name: pc('item-name'),
+      spec: pc('item-spec'),
+      link: pc('item-link'),
+      crumb: pc('crumb'),
+      lineLabel: pc('line-label'),
+      linePrice: pc('line-price'),
+      shipLabel: pc('ship-label'),
+      shipPrice: pc('ship-price'),
+      taxRow: pc('tax-row'),
+      tax: pc('tax'),
+      total: pc('total'),
+      pay: pc('pay'),
+      select: pc('destination'),
+      destText: pc('dest-text')
+    };
+
+    var deposit = Number(ui.summary && ui.summary.getAttribute('data-pc-deposit')) || 0;
+    var taxRate = (Number(ui.summary && ui.summary.getAttribute('data-pc-tax')) || 0) / 100;
+
+    // Link text sits next to the arrow image: replace only the text.
+    function setLinkText(link, text) {
+      if (!link) return;
+      for (var n = link.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = text; return; }
+        if (n.nodeType === 1 && n.tagName !== 'IMG' && n.textContent.trim()) { n.textContent = text; return; }
+      }
+      link.insertBefore(document.createTextNode(text), link.firstChild);
+    }
+
+    // Resolve the item. "custom" wraps an Express selection or a look.
+    var custom = from === 'custom';
+    var base = custom ? params.get('base') : from;
+    var sel = base === 'express' ? cat.express(params) : null;
+    var look = base === 'look' ? cat.look(params) : null;
+    if (!sel && !look) {
+      if (from) console.warn('[pod-candy] checkout: unknown item, showing the default Paint Express case');
+      custom = false;
+      sel = cat.express(new URLSearchParams('color=metallic-petrol&finish=gloss'));
+    }
+
+    var order = new URLSearchParams();
+    var item = {};
+
+    if (sel) {
+      var expressQuery = 'model=' + sel.model.slug + '&color=' + sel.color.slug + '&finish=' + sel.finish.slug;
+      item = {
+        name: sel.color.name,
+        spec: sel.model.name + ' · ' + sel.paint.name + ' · ' + sel.finish.name,
+        price: sel.total,
+        label: 'Paint Express, AirPods included',
+        link: ['Change', '/express?' + expressQuery],
+        crumb: ['Paint Express', '/express?' + expressQuery],
+        customLink: '/custom?from=express&' + expressQuery
+      };
+      order.set('base', 'express');
+      order.set('model', sel.model.slug);
+      order.set('color', sel.color.slug);
+      order.set('finish', sel.finish.slug);
+      root.classList.add('pc-render');
+      cat.paintRender(ui.render, sel, done);
+    } else {
+      item = {
+        name: look.name,
+        spec: 'From the gallery · Look ' + (look.order < 10 ? '0' : '') + look.order,
+        price: look.price,
+        label: 'Gallery look, AirPods included',
+        link: ['Back to look', '/looks/' + look.slug],
+        crumb: ['Gallery', '/gallery'],
+        customLink: '/custom?from=look&look=' + look.slug
+      };
+      order.set('base', 'look');
+      order.set('look', look.slug);
+      if (ui.photo) ui.photo.setAttribute('alt', look.name + ' AirPods case');
+      cat.setImage(ui.photo, look.photo, done);
+    }
+
+    if (custom) {
+      item.spec = 'Custom design · ' + item.spec;
+      item.label = 'Custom design deposit';
+      item.link = ['Change', item.customLink];
+      item.crumb = ['Custom', item.customLink];
+    }
+    order.set('from', custom ? 'custom' : order.get('base'));
+    if (!custom) order.delete('base');
+
+    setText(ui.name, item.name);
+    setText(ui.spec, item.spec);
+    setLinkText(ui.link, item.link[0]);
+    if (ui.link) ui.link.setAttribute('href', item.link[1]);
+    setText(ui.crumb, item.crumb[0]);
+    if (ui.crumb) ui.crumb.setAttribute('href', item.crumb[1]);
+    setText(ui.lineLabel, item.label);
+    setText(ui.linePrice, cat.money(custom ? deposit : item.price, true));
+    if (custom) {
+      setText(ui.shipLabel, 'Shipping & taxes');
+      setText(ui.shipPrice, 'With final price');
+      if (ui.taxRow) ui.taxRow.style.display = 'none';
+    }
+
+    // Totals follow the shipping destination.
+    var payBase = ui.pay ? ui.pay.getAttribute('href') || '/order-confirmation' : '/order-confirmation';
+    payBase = payBase.split('?')[0];
+
+    function update() {
+      var opt = ui.select && ui.select.selectedIndex >= 0 ? ui.select.options[ui.select.selectedIndex] : null;
+      var d = (ui.select && cat.dest(ui.select.value)) || (opt && cat.dest(opt.text)) ||
+        cat.dests['inside-us'] || cat.dest(Object.keys(cat.dests)[0]);
+      var total;
+
+      if (custom) {
+        total = deposit;
+      } else {
+        var ship = d ? d.price : 0;
+        var tax = Math.round((item.price + ship) * taxRate * 100) / 100;
+        total = item.price + ship + tax;
+        if (d) setText(ui.shipLabel, 'Shipping · ' + d.name);
+        setText(ui.shipPrice, cat.money(ship, true));
+        setText(ui.tax, cat.money(tax, true));
+      }
+      if (d) setText(ui.destText, d.text);
+      setText(ui.total, cat.money(total, true));
+
+      if (d) order.set('dest', d.slug); else order.delete('dest');
+      if (ui.pay) ui.pay.setAttribute('href', payBase + '?' + order.toString());
+    }
+
+    if (ui.select) ui.select.addEventListener('change', update);
+    update();
+  }
+})();

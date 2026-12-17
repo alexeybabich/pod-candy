@@ -10,6 +10,7 @@
  *   [data-pc="color-data"]   data-pc-color, -name, -paint; the color is the background
  *                            of the child [data-pc="color-hex"] (bound in Designer)
  *   [data-pc="look-data"]    data-pc-look, -name, -price, -order; image [data-pc="look-photo"]
+ *   [data-pc="dest-data"]    data-pc-dest, -name, -price, -text (Shipping Destinations; optional)
  *
  * Exposes window.PodCandy.catalog.
  */
@@ -22,7 +23,8 @@
   var src = function (img) { return img ? img.getAttribute('src') || '' : ''; };
   var num = function (v) { return Number(v) || 0; };
 
-  var models = {}, renders = {}, paints = {}, finishes = {}, colors = {}, looks = {};
+  var models = {}, renders = {}, paints = {}, finishes = {}, colors = {}, looks = {}, dests = {};
+  var destList = [];
   var firstModel = '';
 
   $$('[data-pc="model-data"]').forEach(function (el) {
@@ -50,6 +52,20 @@
     if (!slug) return;
     looks[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), order: num(attr(el, 'order')), photo: src(pc('look-photo', el)) };
   });
+
+  $$('[data-pc="dest-data"]').forEach(function (el) {
+    var slug = attr(el, 'dest');
+    if (!slug) return;
+    dests[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), text: attr(el, 'text') };
+    destList.push(dests[slug]);
+  });
+
+  // Find a destination by a select value: slug, name or option text.
+  function dest(value) {
+    if (!value) return null;
+    var v = String(value).trim().toLowerCase();
+    return dests[v] || destList.filter(function (d) { return d.name.toLowerCase() === v; })[0] || null;
+  }
 
   // An Express selection, resolved against the CMS. Returns null if it isn't valid.
   function express(params) {
@@ -103,7 +119,7 @@
 
   window.PodCandy = window.PodCandy || {};
   window.PodCandy.catalog = {
-    models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks,
-    express: express, look: look, money: money, setImage: setImage, paintRender: paintRender
+    models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests,
+    express: express, look: look, dest: dest, money: money, setImage: setImage, paintRender: paintRender
   };
 })();
