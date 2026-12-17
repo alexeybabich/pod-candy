@@ -22,7 +22,8 @@ Deploying code doesn't require republishing the Webflow site, and publishing the
 css/
   lightbox.css     Look page — restyles the native Webflow lightbox
 js/
-  (page scripts, coming next)
+  loader.js        Loads a page script from Webflow Cloud, or from localhost in dev mode
+  express.js       Express page — configurator
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)
 ```
@@ -32,16 +33,30 @@ webflow.json       Webflow Cloud config (static app)
 | File | Webflow page | Where |
 |---|---|---|
 | `css/lightbox.css` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Inside `<head>` |
+| `js/loader.js` → `express.js` | Express (`/express`) | Page Settings → Custom Code → Before `</body>` |
 
-Example tags. Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
+Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
 
 ```html
 <!-- Page Settings → Inside <head> -->
 <link rel="stylesheet" href="https://pod-candy.webflow.io/code/css/lightbox.css">
 
 <!-- Page Settings → Before </body> -->
-<script defer src="https://pod-candy.webflow.io/code/js/express.js"></script>
+<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="express"></script>
 ```
+
+Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
+
+## Local development
+
+Test scripts on the **published** site while serving them from your machine — no commit needed for each change.
+
+1. In the repo folder run `npm run dev`. It serves the repo at `http://localhost:5173` with caching off.
+2. Open the published page with `?pc-dev=1`, e.g. `https://pod-candy.webflow.io/express?pc-dev=1`. The browser remembers it.
+3. Edit the file, refresh the page. The console shows `[pod-candy] dev mode…`.
+4. Turn it off with `?pc-dev=0`.
+
+Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
 
 ## Conventions
 

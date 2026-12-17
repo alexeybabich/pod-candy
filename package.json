@@ -3,5 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Custom CSS and JS for the Pod Candy Webflow site, served as a static app from Webflow Cloud.",
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx --yes http-server . -p 5173 -c-1 --cors"
+  }
 }
