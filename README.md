@@ -28,6 +28,7 @@ js/
   custom.js        Custom page — shows the starting point passed from Express or a gallery look
   checkout.js      Checkout page — item, shipping, tax and total from the URL and the CMS
   confirmation.js  Order Confirmation — shows the order passed from Checkout
+  lineup.js        Home — mouse wheel scrolls the colorway lineup sideways
   look.js          Look page — passes the look's slug to Order and Customize
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)
@@ -42,6 +43,7 @@ webflow.json       Webflow Cloud config (static app)
 | `js/loader.js` → `catalog.js`, `custom.js` | Custom (`/custom`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `catalog.js`, `checkout.js` | Checkout (`/checkout`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `catalog.js`, `confirmation.js` | Order Confirmation (`/order-confirmation`) | Page Settings → Custom Code → Before `</body>` |
+| `js/loader.js` → `lineup.js` | Home (`/`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `look.js` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Before `</body>` |
 
 Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
