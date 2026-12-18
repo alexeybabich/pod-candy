@@ -61,7 +61,9 @@ Page scripts are never linked directly: each page links `loader.js` and names it
 Wherever a script fills something in, the element carries `data-pc-skeleton` (`box` for pictures, `text` for
 texts and amounts). While the page waits for its script (`html.pc-wait`) or a picture is loading
 (`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
-inactive while waiting. On Express the preview also breathes while a new color loads (`pc-loading`).
+inactive while waiting. `stage` (the Express preview) shows a centered square instead of filling the whole
+cell. On Express the preview also breathes while a new color loads (`pc-loading`). The pulse is an opacity
+fade with no movement, so it stays on with reduced motion.
 
 ```html
 <!-- Site Settings → Custom Code → Head code -->
@@ -77,10 +79,13 @@ inactive while waiting. On Express the preview also breathes while a new color l
   .pc-wait img[data-pc-skeleton], img[data-pc-skeleton].pc-busy { object-position: -9999px 0; }
   .pc-wait [data-pc-skeleton="text"] { width: fit-content; min-width: 3em; }
   .pc-wait [data-pc-lock] { pointer-events: none; opacity: .5; }
-  .pc-loading:not(.pc-wait) [data-pc="preview"] { animation: pc-breathe 1.4s ease-in-out .15s infinite; }
-  @media (prefers-reduced-motion: reduce) {
-    .pc-wait [data-pc-skeleton], [data-pc-skeleton].pc-busy, .pc-loading [data-pc="preview"] { animation: none; }
+  .pc-wait [data-pc-skeleton="stage"] { background-color: transparent !important; animation: none; }
+  .pc-wait [data-pc-skeleton="stage"]::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: min(64%, 26rem); aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 1.5rem;
+    background-color: rgba(244, 242, 238, .08); animation: pc-pulse 1.4s ease-in-out infinite;
   }
+  .pc-loading:not(.pc-wait) [data-pc="preview"] { animation: pc-breathe 1.4s ease-in-out .15s infinite; }
 </style>
 ```
 
