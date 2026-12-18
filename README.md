@@ -27,6 +27,7 @@ js/
   catalog.js       Shared CMS data reader for the order flow (Custom, Checkout, Order Confirmation)
   custom.js        Custom page — shows the starting point passed from Express or a gallery look
   checkout.js      Checkout page — item, shipping, tax and total from the URL and the CMS
+  confirmation.js  Order Confirmation — shows the order passed from Checkout
   look.js          Look page — passes the look's slug to Order and Customize
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)
@@ -40,6 +41,7 @@ webflow.json       Webflow Cloud config (static app)
 | `js/loader.js` → `express.js` | Express (`/express`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `catalog.js`, `custom.js` | Custom (`/custom`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `catalog.js`, `checkout.js` | Checkout (`/checkout`) | Page Settings → Custom Code → Before `</body>` |
+| `js/loader.js` → `catalog.js`, `confirmation.js` | Order Confirmation (`/order-confirmation`) | Page Settings → Custom Code → Before `</body>` |
 | `js/loader.js` → `look.js` | Gallery Template (`/looks/*`) | Page Settings → Custom Code → Before `</body>` |
 
 Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a different domain, so relative paths don't resolve there.
@@ -128,6 +130,30 @@ the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data
 
 <!-- Checkout → Page Settings → Before </body> -->
 <script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,checkout"></script>
+```
+
+
+### Order Confirmation: the placed order
+
+Reads the same parameters Checkout passes (`from`, the selection, `dest`) and recalculates the amount from the
+CMS — the URL never carries a price. Order number is derived from the order, so a reload keeps it.
+Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as on Checkout.
+
+```html
+<!-- Order Confirmation → Page Settings → Inside <head> -->
+<style>
+  [data-pc="item-render"] { display: none; }
+  .pc-render [data-pc="item-render"] { display: block; }
+  .pc-render [data-pc="item-photo"] { display: none; }
+  .pc-wait [data-pc="summary"] { opacity: 0; }
+  [data-pc="summary"] { transition: opacity .25s ease; }
+</style>
+<script>
+  if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');
+</script>
+
+<!-- Order Confirmation → Page Settings → Before </body> -->
+<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,confirmation"></script>
 ```
 
 
