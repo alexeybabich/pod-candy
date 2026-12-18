@@ -65,7 +65,8 @@ texts and amounts). While the page waits for its script (`html.pc-wait`) or a pi
 (`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
 inactive while waiting. `stage` (the Express preview) shows a centered square instead of filling the whole
 cell. On Express the preview also breathes while a new color loads (`pc-loading`). The pulse is an opacity
-fade with no movement, so it stays on with reduced motion.
+fade with no movement. With `prefers-reduced-motion: reduce` the Navbar embed switches the pulse and the
+breathing off (the placeholders stay, still and dimmed), together with the hover lifts and arrow glides.
 
 ```html
 <!-- Site Settings → Custom Code → Head code -->
