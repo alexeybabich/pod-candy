@@ -5,7 +5,7 @@
  * The lineup ([data-pc="lineup"]) is a native horizontal scroller without a
  * visible scrollbar. The page wheel is never taken over: scrolling down simply
  * passes the section. Instead, with a mouse, the row follows the pointer:
- *   - pointer in the middle of the screen: the row stands still;
+ *   - pointer in the middle fifth of the screen: the row stands still;
  *   - towards the right edge: it glides right, faster the closer to the edge;
  *   - towards the left edge: it glides left;
  *   speed is capped at a calm pace and eases in and out.
@@ -24,8 +24,10 @@
   var prev = document.querySelector('[data-pc="lineup-prev"]');
   var next = document.querySelector('[data-pc="lineup-next"]');
 
-  var MAX_SPEED = 600;   // px per second at the very edge
-  var DEAD_ZONE = 0.4;   // middle share of the screen where the row stands still
+  var MAX_SPEED = 720;   // px per second at the very edge
+  var DEAD_ZONE = 0.2;   // middle share of the screen where the row stands still
+  var FULL_AT = 0.85;    // share of each side zone after which the speed is at its max
+  var CURVE = 1.5;       // >1 starts gently, 1 is linear
   var EASE = 0.08;       // how quickly speed follows the pointer (per frame)
 
   var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -79,7 +81,8 @@
       var t = 0;
       if (x < edge) t = -(edge - x) / edge;             // -1 … 0
       else if (x > 1 - edge) t = (x - (1 - edge)) / edge; // 0 … 1
-      target = Math.sign(t) * t * t * MAX_SPEED;        // ease in towards the edge
+      var k = Math.min(Math.abs(t) / FULL_AT, 1);       // reach full speed a bit before the edge
+      target = Math.sign(t) * Math.pow(k, CURVE) * MAX_SPEED;
       if (target) start();
       updateArrows();
     });
