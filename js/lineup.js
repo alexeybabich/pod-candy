@@ -12,7 +12,7 @@
  * Edge arrows ([data-pc="lineup-prev"], [data-pc="lineup-next"]) appear while
  * the pointer is over the row, only towards the side that can still move, and
  * scroll by most of a screen on click. The first time the row comes into view
- * it glides a little to show that it moves (skipped with reduced motion).
+ * it glides a little to show that it moves (for now also with reduced motion).
  * Touch, trackpads and the keyboard keep native scrolling.
  */
 (function () {
@@ -110,7 +110,8 @@
       if (!mouse) return;
       if (next) next.classList.add('is-visible');
       setTimeout(function () { if (!hovering) updateArrows(); }, 2200);
-      if (calm || row.scrollLeft > 0) return;
+      // TODO(accessibility pass): decide on reduced motion; for now the hint plays for everyone.
+      if (row.scrollLeft > 0) return;
       var from = row.scrollLeft, dist = 280, dur = 1400, t0 = performance.now();
       (function glide(now) {
         if (hovering) return; // the visitor took over
