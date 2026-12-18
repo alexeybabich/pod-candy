@@ -12,8 +12,12 @@
  * Edge arrows ([data-pc="lineup-prev"], [data-pc="lineup-next"]) appear while
  * the pointer is over the row, only towards the side that can still move, and
  * scroll by most of a screen on click. The first time the row comes into view
- * it glides a little to show that it moves (for now also with reduced motion).
- * Touch, trackpads and the keyboard keep native scrolling.
+ * it glides a little to show that it moves.
+ * Touch, trackpads and the keyboard keep native scrolling. The arrows are
+ * mouse-only (keyboard users move through the cards, which scroll into view),
+ * so they are kept out of the tab order and hidden from screen readers.
+ * With prefers-reduced-motion the row never moves by itself: no glide after the
+ * pointer, no hint, and the arrows jump instead of scrolling smoothly.
  */
 (function () {
   'use strict';
@@ -32,6 +36,12 @@
 
   var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  [prev, next].forEach(function (a) {
+    if (!a) return;
+    a.setAttribute('tabindex', '-1');
+    a.setAttribute('aria-hidden', 'true');
+  });
 
   var hovering = false;
   var target = 0;   // wanted speed, px/s (negative = left)
@@ -82,7 +92,7 @@
       if (x < edge) t = -(edge - x) / edge;             // -1 … 0
       else if (x > 1 - edge) t = (x - (1 - edge)) / edge; // 0 … 1
       var k = Math.min(Math.abs(t) / FULL_AT, 1);       // reach full speed a bit before the edge
-      target = Math.sign(t) * Math.pow(k, CURVE) * MAX_SPEED;
+      target = calm ? 0 : Math.sign(t) * Math.pow(k, CURVE) * MAX_SPEED;
       if (target) start();
       updateArrows();
     });
@@ -113,8 +123,7 @@
       if (!mouse) return;
       if (next) next.classList.add('is-visible');
       setTimeout(function () { if (!hovering) updateArrows(); }, 2200);
-      // TODO(accessibility pass): decide on reduced motion; for now the hint plays for everyone.
-      if (row.scrollLeft > 0) return;
+      if (calm || row.scrollLeft > 0) return; // reduced motion: the arrow alone is the hint
       var from = row.scrollLeft, dist = 280, dur = 1400, t0 = performance.now();
       (function glide(now) {
         if (hovering) return; // the visitor took over
