@@ -380,9 +380,13 @@
 
   // ---- Start ----------------------------------------------------------------
 
+  // The markup holds a placeholder of about the same length ("Ships within
+  // 24 hours · AirPods included"), so swapping in the date doesn't rewrap the
+  // line and shift the column. Only the part before the first " · " changes.
   if (ui.note) {
-    var noteBase = ui.note.textContent.trim();
-    ui.note.textContent = 'Ships ' + shipDate() + (noteBase ? ' · ' + noteBase : '');
+    var noteText = ui.note.textContent.trim();
+    var rest = /^ships\b/i.test(noteText) ? noteText.split(' · ').slice(1).join(' · ') : noteText;
+    ui.note.textContent = 'Ships ' + shipDate() + (rest ? ' · ' + rest : '');
   }
 
   render();
