@@ -99,7 +99,7 @@
       order.set('color', sel.color.slug);
       order.set('finish', sel.finish.slug);
       root.classList.add('pc-render');
-      cat.paintRender(ui.render, sel, done);
+      cat.paintRender(ui.render, sel);
     } else {
       item = {
         name: look.name,
@@ -113,7 +113,7 @@
       order.set('base', 'look');
       order.set('look', look.slug);
       if (ui.photo) ui.photo.setAttribute('alt', look.name + ' AirPods case');
-      cat.setImage(ui.photo, look.photo, done);
+      cat.setImage(ui.photo, look.photo);
     }
 
     if (custom) {
@@ -174,5 +174,7 @@
     }
     if (ui.select) ui.select.addEventListener('change', update);
     update();
+    // Texts are in place: drop the text skeletons (pictures pulse until they load).
+    done();
   }
 })();

@@ -64,7 +64,7 @@
       next.set('model', sel.model.slug);
       next.set('color', sel.color.slug);
       next.set('finish', sel.finish.slug);
-      cat.paintRender(ui.render, sel, done);
+      cat.paintRender(ui.render, sel);
     } else if (look) {
       ui.name.textContent = look.name;
       ui.source.textContent = 'From the gallery · Look ' + (look.order < 10 ? '0' : '') + look.order;
@@ -76,12 +76,14 @@
       if (ui.photo) ui.photo.style.display = '';
       next.set('base', 'look');
       next.set('look', look.slug);
-      cat.setImage(ui.photo, look.photo, done);
+      cat.setImage(ui.photo, look.photo);
     } else {
       if (from) console.warn('[pod-candy] custom: unknown starting point, showing the start options');
       showStart();
     }
 
     if (ui.deposit) ui.deposit.setAttribute('href', depositBase + '?' + next.toString());
+    // Texts are in place: drop the text skeletons (pictures pulse until they load).
+    done();
   }
 })();

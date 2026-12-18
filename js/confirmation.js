@@ -52,14 +52,14 @@
       spec = sel.model.name + ' · ' + sel.paint.name + ' · ' + sel.finish.name;
       price = sel.total;
       root.classList.add('pc-render');
-      cat.paintRender(pc('point-render'), sel, done);
+      cat.paintRender(pc('point-render'), sel);
     } else {
       name = look.name;
       spec = 'From the gallery · Look ' + (look.order < 10 ? '0' : '') + look.order;
       price = look.price;
       var photo = pc('item-photo');
       if (photo) photo.setAttribute('alt', look.name + ' AirPods case');
-      cat.setImage(photo, look.photo, done);
+      cat.setImage(photo, look.photo);
     }
     if (custom) spec = 'Custom design · ' + spec;
 
@@ -86,5 +86,7 @@
     if (custom) setText('dispatch', 'After your design is approved');
     setText('total-label', custom ? 'Deposit paid' : 'Paid');
     setText('total', cat.money(total, true));
+    // Texts are in place: drop the text skeletons (pictures pulse until they load).
+    done();
   }
 })();

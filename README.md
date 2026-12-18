@@ -56,22 +56,46 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 
 Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
 
+### Loading skeletons (site-wide)
+
+Wherever a script fills something in, the element carries `data-pc-skeleton` (`box` for pictures, `text` for
+texts and amounts). While the page waits for its script (`html.pc-wait`) or a picture is loading
+(`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
+inactive while waiting. On Express the preview also breathes while a new color loads (`pc-loading`).
+
+```html
+<!-- Site Settings → Custom Code → Head code -->
+<style>
+  @keyframes pc-pulse { 50% { opacity: .45; } }
+  @keyframes pc-breathe { 50% { opacity: .7; } }
+  .pc-wait [data-pc-skeleton], [data-pc-skeleton].pc-busy {
+    animation: pc-pulse 1.4s ease-in-out infinite;
+    background-color: rgba(244, 242, 238, .08) !important; border-color: transparent !important;
+    color: transparent !important; border-radius: .375rem; pointer-events: none;
+  }
+  .pc-wait [data-pc-skeleton] *, [data-pc-skeleton].pc-busy * { visibility: hidden; }
+  .pc-wait img[data-pc-skeleton], img[data-pc-skeleton].pc-busy { object-position: -9999px 0; }
+  .pc-wait [data-pc-skeleton="text"] { width: fit-content; min-width: 3em; }
+  .pc-wait [data-pc-lock] { pointer-events: none; opacity: .5; }
+  .pc-loading:not(.pc-wait) [data-pc="preview"] { animation: pc-breathe 1.4s ease-in-out .15s infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .pc-wait [data-pc-skeleton], [data-pc-skeleton].pc-busy, .pc-loading [data-pc="preview"] { animation: none; }
+  }
+</style>
+```
+
 ### Express: no flash of the default color or price
 
 Webflow serves Express with the default color (Petrol) and a placeholder price already in the markup.
 This inline snippet keeps them from flashing:
 
-- the **price** is always hidden until `express.js` has calculated it (the CMS holds only its parts, so the markup can't show the real total);
-- the **preview, name and spec** are hidden on every visit until the selected combination is rendered with all its layers.
+- the **preview, name, spec and price** are skeletons (see above) on every visit until the selected combination is rendered with all its layers.
 
 It must be inline in `<head>` so it applies before the first paint. A wrong combination or price is never shown; everything is revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
 
 ```html
 <!-- Express → Page Settings → Inside <head> -->
 <style>
-  html:not(.pc-ready) [data-pc="price"],
-  .pc-wait [data-pc="preview"], .pc-wait [data-pc="name"], .pc-wait [data-pc="spec"] { opacity: 0; }
-  [data-pc="preview"], [data-pc="name"], [data-pc="spec"], [data-pc="price"] { transition: opacity .25s ease; }
   .pc-loading :is([data-pc="swatch"], [data-pc="paint-tab"], [data-pc="model"], [data-pc="finish"], [data-pc="order"], [data-pc="customize"]) {
     pointer-events: none; opacity: .5; transition: opacity .2s ease .15s;
   }
@@ -96,8 +120,6 @@ The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, 
   .pc-from [data-pc="custom-from"] { display: flex; }
   .pc-from [data-pc="note-from"] { display: block; }
   .pc-from [data-pc="custom-start"], .pc-from [data-pc="custom-start-intro"], .pc-from [data-pc="note-start"] { display: none; }
-  .pc-wait [data-pc="custom-from"] { opacity: 0; }
-  [data-pc="custom-from"] { transition: opacity .25s ease; }
 </style>
 <script>
   if (/[?&]from=(express|look)(&|$)/.test(location.search)) {
@@ -124,8 +146,6 @@ the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data
   [data-pc="item-render"] { display: none; }
   .pc-render [data-pc="item-render"] { display: block; }
   .pc-render [data-pc="item-photo"] { display: none; }
-  .pc-wait [data-pc="summary"] { opacity: 0; }
-  [data-pc="summary"] { transition: opacity .25s ease; }
 </style>
 <script>
   if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');
@@ -148,8 +168,6 @@ Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as 
   [data-pc="item-render"] { display: none; }
   .pc-render [data-pc="item-render"] { display: block; }
   .pc-render [data-pc="item-photo"] { display: none; }
-  .pc-wait [data-pc="summary"] { opacity: 0; }
-  [data-pc="summary"] { transition: opacity .25s ease; }
 </style>
 <script>
   if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');

@@ -91,9 +91,32 @@
     return '$' + n.toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
   }
 
+  // A box marked data-pc-skeleton pulses (class "pc-busy") while its picture
+  // loads; see the site-wide skeleton CSS in README.
+  function busy(el, on) {
+    var box = el && el.closest('[data-pc-skeleton]');
+    if (box) box.classList.toggle('pc-busy', on);
+  }
+
   // Swap an image's source after it has loaded, so it never flashes empty.
   function setImage(img, url, done) {
-    done = done || function () {};
+    var cb = done || function () {};
+    if (!img || !url) return cb();
+    busy(img, true);
+    done = function () { busy(img, false); cb(); };
+    var pre = new Image();
+    pre.onload = function () {
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+      img.setAttribute('src', url);
+      done();
+    };
+    pre.onerror = done;
+    pre.src = url;
+  }
+
+  // Load a layer without the pulse of its own (the whole render pulses).
+  function preloadInto(img, url, done) {
     if (!img || !url) return done();
     var pre = new Image();
     pre.onload = function () {
@@ -109,13 +132,19 @@
   // Paint a layered render (fill + shade + inside + led) inside root.
   function paintRender(root, sel, done) {
     if (!root || !sel) return done && done();
-    var fill = pc('fill', root);
-    if (fill && sel.color.hex) fill.style.backgroundColor = sel.color.hex;
+    busy(root, true);
     var pending = 3;
-    var one = function () { if (--pending === 0 && done) done(); };
-    setImage(pc('layer-shade', root), sel.shade, one);
-    setImage(pc('layer-inside', root), sel.model.inside, one);
-    setImage(pc('layer-led', root), sel.model.led, one);
+    var one = function () {
+      if (--pending) return;
+      // The color goes in together with the layers: never a bare color square.
+      var fill = pc('fill', root);
+      if (fill && sel.color.hex) fill.style.backgroundColor = sel.color.hex;
+      busy(root, false);
+      if (done) done();
+    };
+    preloadInto(pc('layer-shade', root), sel.shade, one);
+    preloadInto(pc('layer-inside', root), sel.model.inside, one);
+    preloadInto(pc('layer-led', root), sel.model.led, one);
   }
 
   window.PodCandy = window.PodCandy || {};
