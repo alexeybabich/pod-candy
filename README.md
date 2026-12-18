@@ -28,7 +28,7 @@ js/
   custom.js        Custom page — shows the starting point passed from Express or a gallery look
   checkout.js      Checkout page — item, shipping, tax and total from the URL and the CMS
   confirmation.js  Order Confirmation — shows the order passed from Checkout
-  lineup.js        Home — mouse wheel scrolls the colorway lineup sideways
+  lineup.js        Home — colorway lineup follows the mouse, edge arrows, first-view hint
   look.js          Look page — passes the look's slug to Order and Customize
 index.html         placeholder for the mount root
 webflow.json       Webflow Cloud config (static app)

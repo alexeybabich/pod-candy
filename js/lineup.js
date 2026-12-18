@@ -3,33 +3,123 @@
  * Page: Home (/). Loaded by js/loader.js with data-pc-entry="lineup".
  *
  * The lineup ([data-pc="lineup"]) is a native horizontal scroller without a
- * visible scrollbar. Touch, trackpads and the keyboard scroll it natively; this
- * script lets a mouse wheel scroll it too: while the whole row is on screen and
- * the pointer is over it, vertical wheel movement scrolls the row sideways.
- * At either end of the row the wheel goes back to scrolling the page.
+ * visible scrollbar. The page wheel is never taken over: scrolling down simply
+ * passes the section. Instead, with a mouse, the row follows the pointer:
+ *   - pointer in the middle of the screen: the row stands still;
+ *   - towards the right edge: it glides right, faster the closer to the edge;
+ *   - towards the left edge: it glides left;
+ *   speed is capped at a calm pace and eases in and out.
+ * Edge arrows ([data-pc="lineup-prev"], [data-pc="lineup-next"]) appear while
+ * the pointer is over the row, only towards the side that can still move, and
+ * scroll by most of a screen on click. The first time the row comes into view
+ * it glides a little to show that it moves (skipped with reduced motion).
+ * Touch, trackpads and the keyboard keep native scrolling.
  */
 (function () {
   'use strict';
 
   var row = document.querySelector('[data-pc="lineup"]');
   if (!row) return;
+  var stage = row.parentElement;
+  var prev = document.querySelector('[data-pc="lineup-prev"]');
+  var next = document.querySelector('[data-pc="lineup-next"]');
 
-  var LINE = 16; // px per line for wheel events measured in lines
+  var MAX_SPEED = 600;   // px per second at the very edge
+  var DEAD_ZONE = 0.4;   // middle share of the screen where the row stands still
+  var EASE = 0.08;       // how quickly speed follows the pointer (per frame)
 
-  row.addEventListener('wheel', function (e) {
-    if (e.ctrlKey) return; // pinch zoom
-    var dy = e.deltaY, dx = e.deltaX;
-    if (Math.abs(dx) >= Math.abs(dy) || dy === 0) return; // already horizontal: native
+  var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Only take over once the whole row is visible, so scrolling down the
-    // page past the lineup never gets stuck halfway into the section.
-    var r = row.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight) return;
+  var hovering = false;
+  var target = 0;   // wanted speed, px/s (negative = left)
+  var speed = 0;    // current speed
+  var last = 0;
+  var running = false;
+  var pos = 0;      // sub-pixel scroll position while gliding
 
-    var max = row.scrollWidth - row.clientWidth;
-    if ((dy < 0 && row.scrollLeft <= 0) || (dy > 0 && row.scrollLeft >= max - 1)) return; // hand back to the page
+  function maxScroll() { return row.scrollWidth - row.clientWidth; }
 
+  function updateArrows() {
+    var x = row.scrollLeft;
+    if (prev) prev.classList.toggle('is-visible', hovering && x > 2);
+    if (next) next.classList.toggle('is-visible', hovering && x < maxScroll() - 2);
+  }
+
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    speed += (target - speed) * EASE;
+    if (Math.abs(speed) < 1 && target === 0) {
+      speed = 0;
+      running = false;
+      return;
+    }
+    pos = Math.max(0, Math.min(maxScroll(), pos + speed * dt));
+    row.scrollLeft = pos;
+    if ((pos <= 0 && speed < 0) || (pos >= maxScroll() && speed > 0)) speed = 0;
+    updateArrows();
+    requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    pos = row.scrollLeft;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  if (mouse) {
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hovering = true;
+      var x = e.clientX / window.innerWidth;            // 0 … 1 across the screen
+      var edge = (1 - DEAD_ZONE) / 2;                   // width of each active zone
+      var t = 0;
+      if (x < edge) t = -(edge - x) / edge;             // -1 … 0
+      else if (x > 1 - edge) t = (x - (1 - edge)) / edge; // 0 … 1
+      target = Math.sign(t) * t * t * MAX_SPEED;        // ease in towards the edge
+      if (target) start();
+      updateArrows();
+    });
+    stage.addEventListener('pointerleave', function () {
+      hovering = false;
+      target = 0;
+      updateArrows();
+    });
+  }
+
+  function page(dir, e) {
     e.preventDefault();
-    row.scrollLeft += e.deltaMode === 1 ? dy * LINE : e.deltaMode === 2 ? dy * row.clientWidth : dy;
-  }, { passive: false });
+    target = 0;
+    speed = 0;
+    row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
+  }
+  if (prev) prev.addEventListener('click', function (e) { page(-1, e); });
+  if (next) next.addEventListener('click', function (e) { page(1, e); });
+
+  row.addEventListener('scroll', function () { if (!running) updateArrows(); }, { passive: true });
+
+  // A one-time hint that the row moves: when it first comes into view, glide a
+  // little to the right and show the arrows for a moment.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      if (!mouse) return;
+      if (next) next.classList.add('is-visible');
+      setTimeout(function () { if (!hovering) updateArrows(); }, 2200);
+      if (calm || row.scrollLeft > 0) return;
+      var from = row.scrollLeft, dist = 280, dur = 1400, t0 = performance.now();
+      (function glide(now) {
+        if (hovering) return; // the visitor took over
+        var p = Math.min((now - t0) / dur, 1);
+        var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        row.scrollLeft = from + dist * e;
+        if (p < 1) requestAnimationFrame(glide);
+      })(t0);
+    }, { threshold: 0.6 });
+    io.observe(row);
+  }
 })();
