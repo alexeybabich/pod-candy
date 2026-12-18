@@ -27,7 +27,7 @@
   var MAX_SPEED = 720;   // px per second at the very edge
   var DEAD_ZONE = 0.2;   // middle share of the screen where the row stands still
   var FULL_AT = 0.85;    // share of each side zone after which the speed is at its max
-  var CURVE = 1.5;       // >1 starts gently, 1 is linear
+  var CURVE = 1.2;       // >1 starts gently, 1 is linear
   var EASE = 0.08;       // how quickly speed follows the pointer (per frame)
 
   var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
