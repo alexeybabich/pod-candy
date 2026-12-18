@@ -43,7 +43,7 @@
   // for them (see the <head> snippets in README).
   function giveUp(name) {
     var root = document.documentElement;
-    root.classList.remove('pc-wait', 'pc-from');
+    root.classList.remove('pc-wait', 'pc-from', 'pc-loading');
     root.classList.add('pc-ready');
     console.warn('[pod-candy] could not load ' + name + '.js');
   }

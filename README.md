@@ -62,7 +62,7 @@ Webflow serves Express with the default color (Petrol) and a placeholder price a
 This inline snippet keeps them from flashing:
 
 - the **price** is always hidden until `express.js` has calculated it (the CMS holds only its parts, so the markup can't show the real total);
-- when the URL carries a selection (`?color=…`), the **preview, name and spec** are hidden too, until the right combination is rendered, shading layer included.
+- the **preview, name and spec** are hidden on every visit until the selected combination is rendered with all its layers.
 
 It must be inline in `<head>` so it applies before the first paint. A wrong combination or price is never shown; everything is revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
 
@@ -72,13 +72,16 @@ It must be inline in `<head>` so it applies before the first paint. A wrong comb
   html:not(.pc-ready) [data-pc="price"],
   .pc-wait [data-pc="preview"], .pc-wait [data-pc="name"], .pc-wait [data-pc="spec"] { opacity: 0; }
   [data-pc="preview"], [data-pc="name"], [data-pc="spec"], [data-pc="price"] { transition: opacity .25s ease; }
-</style>
-<script>
-  if (/[?&](color|finish|model)=/.test(location.search)) {
-    document.documentElement.classList.add('pc-wait');
+  .pc-loading :is([data-pc="swatch"], [data-pc="paint-tab"], [data-pc="model"], [data-pc="finish"], [data-pc="order"], [data-pc="customize"]) {
+    pointer-events: none; opacity: .5; transition: opacity .2s ease .15s;
   }
-</script>
+</style>
+<script>document.documentElement.classList.add('pc-wait', 'pc-loading');</script>
 ```
+
+The preview stays hidden until every layer of the selected configuration has loaded (fill, shading, inside,
+LED appear together). While a configuration loads, the controls and the Order / Customize buttons are dimmed
+and locked (`pc-loading`); the dimming starts after 150 ms, so cached switches don't flicker.
 
 ### Custom: starting point
 

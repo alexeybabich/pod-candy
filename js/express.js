@@ -22,7 +22,7 @@
     init();
   } catch (e) {
     // A broken script must not leave the configurator hidden
-    document.documentElement.classList.remove('pc-wait');
+    document.documentElement.classList.remove('pc-wait', 'pc-loading');
     document.documentElement.classList.add('pc-ready');
     throw e;
   }
@@ -83,7 +83,7 @@
 
   if (!modelOrder.length || !Object.keys(colors).length) {
     console.warn('[pod-candy] express: CMS data not found on the page');
-    document.documentElement.classList.remove('pc-wait');
+    document.documentElement.classList.remove('pc-wait', 'pc-loading');
     document.documentElement.classList.add('pc-ready');
     return;
   }
@@ -143,32 +143,54 @@
 
   // ---- Rendering ------------------------------------------------------------
 
+  // A configuration is shown only when all its layers have loaded: the fill
+  // color, shading, inside and LED appear together, so a slow connection never
+  // shows a bare color square or a mix of the old and new configuration.
+  // While layers load, the <head> snippet dims and locks the controls
+  // (class "pc-loading"); on the first load it also keeps the preview hidden
+  // (class "pc-wait").
   var loaded = {};
-  function swapImage(img, url, done) {
-    done = done || function () {};
-    if (!img || !url || src(img) === url) return done();
-    var apply = function () {
-      img.removeAttribute('srcset');
-      img.removeAttribute('sizes');
-      img.setAttribute('src', url);
-      done();
-    };
-    if (loaded[url]) return apply();
+  function preload(url, done) {
+    if (!url || loaded[url]) return done();
     var pre = new Image();
-    pre.onload = function () { loaded[url] = true; apply(); };
+    pre.onload = function () { loaded[url] = true; done(); };
     pre.onerror = done;
     pre.src = url;
   }
 
-  // The <head> snippet hides the configurable parts (class "pc-wait") when the
-  // URL carries a selection, so the default Petrol never flashes. Reveal them
-  // only once the first render, including the shading layer, is in place:
-  // never show a wrong combination, however slow the image is.
+  // Wait for a layer: the image already on the page, or a new file.
+  function whenReady(img, url, done) {
+    if (img && url && src(img) === url && !loaded[url]) {
+      if (img.complete && img.naturalWidth) { loaded[url] = true; return done(); }
+      var finish = function () { img.removeEventListener('load', finish); img.removeEventListener('error', finish); loaded[url] = true; done(); };
+      img.addEventListener('load', finish);
+      img.addEventListener('error', finish);
+      return;
+    }
+    preload(url, done);
+  }
+
+  function setImage(img, url) {
+    if (!img || !url || src(img) === url) return;
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.setAttribute('src', url);
+  }
+
+  var busy = false;
+  function setBusy(on) {
+    busy = on;
+    document.documentElement.classList.toggle('pc-loading', on);
+    preview.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+
   var revealed = false;
   function reveal() {
     if (revealed) return;
     revealed = true;
     document.documentElement.classList.remove('pc-wait');
+    if ('requestIdleCallback' in window) requestIdleCallback(preloadModel);
+    else setTimeout(preloadModel, 1500);
   }
 
   function money(n) {
@@ -207,25 +229,37 @@
     return url.pathname + url.search;
   }
 
+  // Controls reflect the choice at once; the preview, texts and links change
+  // together once the layers are ready. The latest choice wins.
+  // The layers in the markup already show the default (Petrol, Gloss): on a
+  // first visit with that selection keep them instead of downloading the CMS
+  // copies of the same pictures.
+  var token = 0;
+  var first = true;
   function render() {
     var c = current();
+    var mine = ++token;
+    var keep = first && state.model === modelOrder[0] &&
+      state.color === DEFAULTS.color && state.finish === DEFAULTS.finish;
+    first = false;
+    if (keep) {
+      c.shade = src(ui.shade) || c.shade;
+      c.model = Object.create(c.model);
+      c.model.inside = src(ui.inside) || c.model.inside;
+      c.model.led = src(ui.led) || c.model.led;
+    }
+    markSelection();
+    setBusy(true);
+    var pending = 3;
+    var one = function () {
+      if (--pending === 0 && mine === token) commit(c);
+    };
+    whenReady(ui.shade, c.shade, one);
+    whenReady(ui.inside, c.model.inside, one);
+    whenReady(ui.led, c.model.led, one);
+  }
 
-    if (ui.fill && c.color.hex) ui.fill.style.backgroundColor = c.color.hex;
-    swapImage(ui.shade, c.shade, reveal);
-    swapImage(ui.inside, c.model.inside);
-    swapImage(ui.led, c.model.led);
-
-    if (ui.name) ui.name.textContent = c.color.name;
-    if (ui.spec) ui.spec.textContent = c.paint.name + ' · ' + c.finish.name;
-    if (ui.price) ui.price.textContent = money(c.total);
-    // The price in the markup is a placeholder (the CMS holds only its parts):
-    // the <head> snippet keeps it hidden until the real total is in place.
-    document.documentElement.classList.add('pc-ready');
-    if (ui.order) ui.order.setAttribute('href', withSelection(linkBase.order));
-    if (ui.customize) ui.customize.setAttribute('href', withSelection(linkBase.customize));
-    preview.setAttribute('aria-label',
-      c.model.name + ' in ' + c.paint.name + ' ' + c.color.name + ', ' + c.finish.name + ' finish');
-
+  function markSelection() {
     Object.keys(colors).forEach(function (slug) {
       var on = slug === state.color;
       colors[slug].el.classList.toggle('is-selected', on);
@@ -239,6 +273,26 @@
     if (ui.finish) ui.finish.setAttribute('aria-checked', matte ? 'true' : 'false');
 
     if (ui.model) ui.model.value = state.model;
+  }
+
+  function commit(c) {
+    if (ui.fill && c.color.hex) ui.fill.style.backgroundColor = c.color.hex;
+    setImage(ui.shade, c.shade);
+    setImage(ui.inside, c.model.inside);
+    setImage(ui.led, c.model.led);
+
+    if (ui.name) ui.name.textContent = c.color.name;
+    if (ui.spec) ui.spec.textContent = c.paint.name + ' · ' + c.finish.name;
+    if (ui.price) ui.price.textContent = money(c.total);
+    // The price in the markup is a placeholder (the CMS holds only its parts):
+    // the <head> snippet keeps it hidden until the real total is in place.
+    document.documentElement.classList.add('pc-ready');
+    if (ui.order) ui.order.setAttribute('href', withSelection(linkBase.order));
+    if (ui.customize) ui.customize.setAttribute('href', withSelection(linkBase.customize));
+    preview.setAttribute('aria-label',
+      c.model.name + ' in ' + c.paint.name + ' ' + c.color.name + ', ' + c.finish.name + ' finish');
+    setBusy(false);
+    reveal();
 
     var next = new URLSearchParams(location.search);
     next.set('model', state.model);
@@ -274,6 +328,7 @@
       ui.model.appendChild(opt);
     });
     ui.model.addEventListener('change', function () {
+      if (busy) { ui.model.value = state.model; return; }
       if (models[ui.model.value]) { state.model = ui.model.value; render(); }
     });
   }
@@ -290,12 +345,14 @@
     el.setAttribute('role', 'radio');
     el.setAttribute('aria-label', colors[slug].name);
     el.addEventListener('click', function () {
+      if (busy || slug === state.color) return;
       state.color = slug;
       render();
     });
     el.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
+        if (busy) return;
         state.color = slug;
         render();
       }
@@ -304,6 +361,7 @@
 
   if (finishInput) {
     finishInput.addEventListener('change', function () {
+      if (busy) { finishInput.checked = state.finish === 'matte'; return; }
       state.finish = finishInput.checked ? 'matte' : 'gloss';
       render();
     });
@@ -334,8 +392,5 @@
   window.Webflow.push(function () {
     openPaintTab(colors[state.color].paint);
   });
-
-  if ('requestIdleCallback' in window) requestIdleCallback(preloadModel);
-  else setTimeout(preloadModel, 1500);
   }
 })();
