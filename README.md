@@ -140,9 +140,21 @@ the black band (Background/primary, carried to the screen edges by a box-shadow)
 72 px fade at its bottom (opacity 0 at rest, so the case shows whole). Once the preview sticks, `express.js`
 turns the next 120 px of scroll into progress: the crop window rises 82 px while the case moves down 82 px, so
 the case stays put and its bottom is cut just below the LED (372 → 290 px), and the fade comes in. Only
-transforms and opacity change, read fresh on every frame. It started as an IX3 scroll interaction, but on real
-phones IX3 starts late (after all of Webflow's scripts), measured its range before the page settled and missed
-the crop at times; the script is lighter and never drifts. The preview lets go where the configurator ends.
+transforms and opacity change, read fresh on every frame. The preview lets go where the configurator ends.
+
+**Why a script and not IX3.** The site builds natively wherever it can, and this started as an IX3 scroll
+interaction (scrubbed height, later transforms). On real phones it fell short in three ways:
+
+- **It missed the crop at times.** IX3 starts after all of Webflow's scripts and measures its scroll range once,
+  while the preview, fonts and pictures are still settling, so the range ended up in the wrong place.
+- **It slowed the first paint on phones.** An interaction with a start state makes Webflow hide its target
+  (`visibility: hidden` until IX3 is running) on the breakpoints where it plays, and the target held the whole
+  case. A To-only tween avoided that, but the next point remained.
+- **It made the page heavier.** A scroll interaction adds GSAP ScrollTrigger to the page.
+
+The script reads positions on every frame, so it can't drift, adds no library, and leaves the look in Webflow
+classes. Safari on older iPhones still renders the fade less smoothly than Chrome; that is the device, not the
+setup, and was accepted.
 
 ### Custom: starting point
 
