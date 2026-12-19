@@ -193,6 +193,10 @@ To add a look to a filter, fill in its Filter Tags.
 - **No filters needed:** every Gallery item is a real look, so the lists are unfiltered. If placeholders ever
   come back, filter all three lists by *Demo Placeholder is Off* in the Designer (the API can't set Collection
   List filters).
+- **Links must be set in the Designer:** each `.photoset_pager-link` uses Link settings → Collection page →
+  *Current Look*. Finsweet matches the current look by comparing these hrefs with the page URL. The same setting
+  written through the Webflow API publishes as `href="#"` on the template page (it works on static pages), and
+  then Finsweet always falls back to the first and last looks.
 - **Hover:** IX3 "Pager previous hover" / "Pager next hover" glide the arrow 6 px outward, the site's arrow-link
   rule; reduced motion skips it.
 
