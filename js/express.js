@@ -197,11 +197,11 @@
     return '$' + n.toLocaleString('en-US');
   }
 
-  // Ship date, Austin time. Express orders are painted within 24 hours on
-  // business days: an order placed on a business day before 2 pm ships the
-  // next business day; later, or on a weekend, it ships one business day after.
-  // Public holidays are not taken into account.
-  var STUDIO_TZ = 'America/Chicago';
+  // Ship date, Los Angeles time (the studio's city). Express orders are painted
+  // within 24 hours on business days: an order placed on a business day before
+  // 2 pm ships the next business day; later, or on a weekend, it ships one
+  // business day after. Public holidays are not taken into account.
+  var STUDIO_TZ = 'America/Los_Angeles';
   var CUTOFF_HOUR = 14;
   function shipDate() {
     var parts = {};

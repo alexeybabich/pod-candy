@@ -236,7 +236,7 @@ All layers of one model share the same canvas size and position, so they stack e
 ### URL
 Express keeps its state in the URL: `/express?model=airpods-2&color=metallic-petrol&finish=gloss`.
 *Order now* and *Customize* pass the same selection on: `/checkout?from=express&model=…&color=…&finish=…`.
-The ship date under the price is calculated in Austin time: before 2 pm on a business day it's the next business day, otherwise one more. Public holidays are ignored.
+The ship date under the price is calculated in Los Angeles time, where the (fictional) studio is: before 2 pm on a business day it's the next business day, otherwise one more. Public holidays are ignored.
 
 ## Local development
 
