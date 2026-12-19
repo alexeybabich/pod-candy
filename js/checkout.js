@@ -5,8 +5,11 @@
  * What is being ordered comes from the URL:
  *   ?from=express&model=…&color=…&finish=…   a Paint Express case (price from the CMS formula)
  *   ?from=look&look=<slug>                     a gallery look (price from Gallery)
- *   ?from=custom&base=express&…  or  &base=look&look=…
- *                                              a custom design: only the deposit is due now
+ *   ?from=custom&base=express&…  or  &base=look&look=…  or  &base=blank
+ *                                              a custom design: only the deposit is due now;
+ *                                              "blank" (no starting point) shows a clear case.
+ *                                              &idea=… is the visitor's text from Custom: its
+ *                                              start is shown and it rides along to Change.
  * Without a valid source the page shows the default Paint Express case (Petrol, Gloss).
  *
  * Shipping comes from the destination select. Webflow can't fill a select from the CMS,
@@ -72,7 +75,9 @@
     // Resolve the item. "custom" wraps an Express selection or a look.
     var custom = from === 'custom';
     var base = custom ? params.get('base') : from;
-    var sel = base === 'express' ? cat.express(params) : null;
+    var blank = custom && (!base || base === 'blank');
+    var idea = custom ? cat.idea(params) : '';
+    var sel = base === 'express' ? cat.express(params) : (blank ? cat.clear() : null);
     var look = base === 'look' ? cat.look(params) : null;
     if (!sel && !look) {
       if (from) console.warn('[pod-candy] checkout: unknown item, showing the default Paint Express case');
@@ -117,7 +122,19 @@
     }
 
     if (custom) {
-      item.spec = 'Custom design · ' + item.spec;
+      if (blank) {
+        item.name = 'Custom design';
+        item.spec = idea ? cat.snippet(idea) : 'Clear case · Details to follow';
+        item.customLink = '/custom';
+        order.set('base', 'blank');
+        ['model', 'color', 'finish'].forEach(function (k) { order.delete(k); });
+      } else {
+        item.spec = 'Custom design · ' + item.spec;
+      }
+      if (idea) {
+        item.customLink += (item.customLink.indexOf('?') < 0 ? '?' : '&') + 'idea=' + encodeURIComponent(idea);
+        order.set('idea', idea);
+      }
       item.label = 'Custom design deposit';
       item.link = ['Change', item.customLink];
       item.crumb = ['Custom', item.customLink];

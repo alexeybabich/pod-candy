@@ -9,7 +9,11 @@
  * The <head> snippet picks the block before the first paint (class "pc-from") and keeps
  * it hidden ("pc-wait") until this script has filled it in. See README.
  *
- * "Continue to deposit" passes the starting point on to Checkout.
+ * "Continue to deposit" passes the starting point and the typed idea on to Checkout:
+ *   ?from=custom&base=express|look|blank&…&idea=<text, up to 280 characters>
+ * With no starting point the base is "blank" (Checkout shows a clear case). The link is
+ * kept up to date while the visitor types. ?idea=… on this page refills the field, so
+ * "Change" on Checkout brings the text back. References (the upload block) are not passed.
  */
 (function () {
   'use strict';
@@ -82,7 +86,21 @@
       showStart();
     }
 
-    if (ui.deposit) ui.deposit.setAttribute('href', depositBase + '?' + next.toString());
+    if (!sel && !look) next.set('base', 'blank');
+
+    // The idea travels with the link (Checkout shows its start; Change brings it back).
+    var startIdea = cat ? cat.idea(params) : '';
+    if (ui.idea && startIdea && !ui.idea.value) ui.idea.value = startIdea;
+    if (ui.idea && cat) ui.idea.setAttribute('maxlength', String(cat.IDEA_MAX));
+
+    function updateDeposit() {
+      if (!ui.deposit) return;
+      var text = ui.idea && cat ? cat.idea(new URLSearchParams({ idea: ui.idea.value })) : '';
+      if (text) next.set('idea', text); else next.delete('idea');
+      ui.deposit.setAttribute('href', depositBase + '?' + next.toString());
+    }
+    if (ui.idea) ui.idea.addEventListener('input', updateDeposit);
+    updateDeposit();
     // Texts are in place: drop the text skeletons (pictures pulse until they load).
     done();
   }

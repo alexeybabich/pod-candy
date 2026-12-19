@@ -215,6 +215,13 @@ plenty for this gallery.
 it shows the chosen starting point instead (render or look photo, base price, Change / Back to look).
 The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, Renders, Colors, Gallery lists).
 
+**The idea text travels with the order.** *Continue to deposit* carries the starting point and what the visitor
+typed in the idea field (`[data-pc="idea"]`) to Checkout: `?from=custom&base=express|look|blank&…&idea=…`.
+The link updates as they type; the text is trimmed and capped at 280 characters (also the field's
+`maxlength`). With no starting point the base is `blank`. `?idea=…` on `/custom` refills the field, which is
+how *Change* on Checkout brings the text back. The references block is not part of it (it is disabled, see
+below). The text sits in the page address, which is fine for a demo where nothing is paid or sent.
+
 ```html
 <!-- Custom → Page Settings → Inside <head> -->
 <style>
@@ -245,8 +252,16 @@ disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzon
 ### Checkout: what is being ordered
 
 `/checkout?from=express&model=…&color=…&finish=…`, `?from=look&look=<slug>` or
-`?from=custom&base=express|look&…` (custom: only the deposit is due now). Without a valid source it shows
-the default Petrol case. Shipping comes from the destination select (Shipping Destinations); the deposit and
+`?from=custom&base=express|look|blank&…&idea=…` (custom: only the deposit is due now). Without a valid
+source it shows the default Petrol case.
+
+**Custom with no starting point (`base=blank`, or no base at all) shows a clear case:** the same AirPods 2
+render layers as Paint Express with a transparent fill, so the layout does not change and the case reads as
+unpainted, smoked glass. The title is *Custom design*, the line under it is the start of the visitor's idea in
+quotes (about 60 characters, cut at a word), or *Clear case · Details to follow* when they wrote nothing.
+*Change* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
+render or photo; their *Change* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
+`catalog.snippet()` in `catalog.js`. Shipping comes from the destination select (Shipping Destinations); the deposit and
 the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="10.25"` (Los Angeles).
 "Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation.
 
@@ -268,8 +283,9 @@ the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data
 
 ### Order Confirmation: the placed order
 
-Reads the same parameters Checkout passes (`from`, the selection, `dest`) and recalculates the amount from the
-CMS — the URL never carries a price. Order number is derived from the order, so a reload keeps it.
+Reads the same parameters Checkout passes (`from`, the selection, `idea`, `dest`) and recalculates the amount
+from the CMS — the URL never carries a price. A custom order with no starting point shows the clear case,
+*Custom design* and the start of the idea, with *Deposit paid*. Order number is derived from the order, so a reload keeps it.
 Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as on Checkout.
 
 ```html

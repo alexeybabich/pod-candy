@@ -87,6 +87,36 @@
     return looks[params.get('look')] || null;
   }
 
+  // A custom design with no starting point: the base model, unpainted, as a clear case.
+  // Same render layers as Paint Express, with a transparent fill.
+  function clear() {
+    var model = models[firstModel];
+    var finish = finishes.gloss;
+    var base = colors['metallic-petrol'];
+    var paint = base && paints[base.paint];
+    if (!model || !finish || !paint) return null;
+    return {
+      model: model, finish: finish, paint: paint,
+      color: { name: 'Clear case', slug: 'clear', hex: 'transparent' },
+      shade: renders[[model.slug, paint.slug, finish.slug].join('|')] || ''
+    };
+  }
+
+  // The customer's idea from Custom, carried in the URL as ?idea=… (capped).
+  var IDEA_MAX = 280;
+  function idea(params) {
+    return (params.get('idea') || '').replace(/\s+/g, ' ').trim().slice(0, IDEA_MAX);
+  }
+  // The start of the idea for a one-line label: whole words, about n characters.
+  function snippet(text, n) {
+    n = n || 60;
+    if (text.length <= n) return '“' + text + '”';
+    var cut = text.slice(0, n);
+    var space = cut.lastIndexOf(' ');
+    if (space > n * 0.6) cut = cut.slice(0, space);
+    return '“' + cut.replace(/[\s,.;:—-]+$/, '') + '…”';
+  }
+
   function money(n, cents) {
     return '$' + n.toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
   }
@@ -150,6 +180,7 @@
   window.PodCandy = window.PodCandy || {};
   window.PodCandy.catalog = {
     models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
-    express: express, look: look, dest: dest, money: money, setImage: setImage, paintRender: paintRender
+    express: express, look: look, clear: clear, idea: idea, snippet: snippet, IDEA_MAX: IDEA_MAX,
+    dest: dest, money: money, setImage: setImage, paintRender: paintRender
   };
 })();

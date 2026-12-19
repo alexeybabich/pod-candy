@@ -6,7 +6,9 @@
  * Shows the order passed from Checkout ("Pay & order now"):
  *   ?from=express&model=…&color=…&finish=…&dest=…
  *   ?from=look&look=…&dest=…
- *   ?from=custom&base=express|look&…&dest=…   (only the deposit was paid)
+ *   ?from=custom&base=express|look|blank&…&idea=…&dest=…   (only the deposit was paid;
+ *                                                     "blank" shows the clear case and the
+ *                                                     start of the idea)
  * Prices are recalculated from the CMS the same way Checkout does, so the URL
  * carries only the choice, never an amount. Without a valid order the page keeps
  * the default Petrol order from the layout.
@@ -33,7 +35,9 @@
 
     var custom = from === 'custom';
     var base = custom ? params.get('base') : from;
-    var sel = base === 'express' ? cat.express(params) : null;
+    var blank = custom && (!base || base === 'blank');
+    var idea = custom ? cat.idea(params) : '';
+    var sel = base === 'express' ? cat.express(params) : (blank ? cat.clear() : null);
     var look = base === 'look' ? cat.look(params) : null;
     if (!sel && !look) {
       if (from) console.warn('[pod-candy] confirmation: unknown order, keeping the default');
@@ -61,7 +65,12 @@
       if (photo) photo.setAttribute('alt', look.name + ' AirPods case');
       cat.setImage(photo, look.photo);
     }
-    if (custom) spec = 'Custom design · ' + spec;
+    if (blank) {
+      name = 'Custom design';
+      spec = idea ? cat.snippet(idea) : 'Clear case · Details to follow';
+    } else if (custom) {
+      spec = 'Custom design · ' + spec;
+    }
 
     var total;
     if (custom) {
