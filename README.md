@@ -352,7 +352,8 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
   Only the play row is a link; the card's `overflow: hidden` keeps the zoom inside its rounded edge.
   - **Built to survive any mouse movement.** The motion is a CSS transition, not an IX3 tween. IX3 *Craft film
     hover* only adds the combo class `is-push-in` on mouse enter and removes it on leave (instant Set actions,
-    split hover trigger). The combo sets `scale(1.06)` with a 2.4 s transition; the base class transitions back
+    one hover trigger with *mouse enter* / *mouse leave* timelines; the split form with two hover triggers
+    allows only *Play*, which fires each Set once per page load and then goes dead). The combo sets `scale(1.06)` with a 2.4 s transition; the base class transitions back
     in 1.6 s. A CSS transition always restarts from the frame it is on, so darting in and out, fast or slow,
     just turns the zoom around smoothly. With IX3 tweens the hover-in and hover-out timelines fought each other
     and replayed from stored start values, which showed as jumps and skipped frames. All of it is set in the
