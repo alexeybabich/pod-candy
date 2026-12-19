@@ -160,13 +160,25 @@ The script reads positions on every frame, so it can't drift, adds no library, a
 classes. Safari on older iPhones still renders the fade less smoothly than Chrome; that is the device, not the
 setup, and was accepted.
 
+### Gallery content
+
+The Gallery holds 42 looks, all AirPods 2, sorted by **Gallery Order** and shown 12 per page (Finsweet List
+Load), so the fourth page is shorter by design. Looks 1–12 were made by hand; looks 13–42 were generated in Figma
+(Figma AI images, one photo each) and filled in through the Webflow API: name, description, price, paint,
+finish, design, colors (solid looks), lead time, caption and Filter Tags. Their source photos sit on the Figma
+page **Assets › Source photos** (frame `gallery-singles`), and their share images on **Assets › OG images ·
+looks** (component `og-look`, exported as JPG into the item's OG Image field).
+
+The Coming soon placeholders that once filled the grid were deleted. The **Demo Placeholder** switch stays in
+the collection, unused, in case a placeholder card is needed again.
+
 ### Gallery filters (Finsweet List Filter)
 
 The chips above the Gallery grid (All, Standard, Metallic, Candy, Custom) are a native Webflow form with radio
 inputs that share one `name`, wired with `fs-list-element="filters"`, `fs-list-field="tags"` and
 `fs-list-operator="contain"` (radios default to "equal", which would miss looks with several tags). Each card
-carries a hidden text bound to the CMS field **Filter Tags** (space-separated: Standard, Metallic, Candy, Custom;
-empty for the Coming soon placeholders). To add a look to a filter, fill in its Filter Tags.
+carries a hidden text bound to the CMS field **Filter Tags** (space-separated: Standard, Metallic, Candy, Custom).
+To add a look to a filter, fill in its Filter Tags.
 
 ### Look pages: Previous / Next (Finsweet List Previous Next)
 
@@ -178,8 +190,9 @@ empty for the Coming soon placeholders). To add a look to a filter, fill in its 
   an empty `.photoset_pager-hit` stretched over the side makes the whole side clickable.
 - **Looping:** Finsweet stops at the ends, so the `previous-empty` / `next-empty` slots each hold a one-item
   Collection List: the last look (Gallery Order descending) and the first look (ascending). No custom JS.
-- **Real looks only:** all three lists are filtered by *Demo Placeholder is Off*, so the Coming soon cards
-  are skipped. Set in the Designer (the API can't set Collection List filters).
+- **No filters needed:** every Gallery item is a real look, so the lists are unfiltered. If placeholders ever
+  come back, filter all three lists by *Demo Placeholder is Off* in the Designer (the API can't set Collection
+  List filters).
 - **Hover:** IX3 "Pager previous hover" / "Pager next hover" glide the arrow 6 px outward, the site's arrow-link
   rule; reduced motion skips it.
 
