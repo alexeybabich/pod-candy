@@ -69,7 +69,7 @@ has the Navbar, so every page gets them, and they are visible in the Designer ca
 - the current page underline in the nav and text selection, both in the single accent (`Accent/primary`);
 - keyboard focus ring on the Matte switch (its checkbox is invisible);
 - customizable selects (`appearance: base-select`, Chromium): dark picker, accent highlight and checkmark, a chevron that lightens on hover and flips when open. Safari and Firefox keep the native select;
-- `prefers-reduced-motion: reduce`: hovers change state without moving, loading skeletons stay still;
+- `prefers-reduced-motion: reduce`: hovers change state without moving (the Craft photo does not zoom), loading skeletons stay still;
 - the mobile menu: a native popover, page scroll locked while it is open.
 
 Everything else (hovers, focus states, colors) is native: Webflow states, Interactions and variables.
@@ -356,8 +356,11 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
     allows only *Play*, which fires each Set once per page load and then goes dead). The combo sets `scale(1.06)` with a 2.4 s transition; the base class transitions back
     in 1.6 s. A CSS transition always restarts from the frame it is on, so darting in and out, fast or slow,
     just turns the zoom around smoothly. With IX3 tweens the hover-in and hover-out timelines fought each other
-    and replayed from stored start values, which showed as jumps and skipped frames. All of it is set in the
-    Style panel and Interactions; no custom code.
+    and replayed from stored start values, which showed as jumps and skipped frames. The motion itself is set in
+    the Style panel and Interactions.
+  - **Reduced motion:** a CSS transition does not see IX3's reduced-motion setting, so the Navbar embed's
+    `prefers-reduced-motion: reduce` block also holds `.craft_film-image, .craft_film-image.is-push-in
+    { transform: none; transition: none; }`. With that setting the photo simply stays still.
   - **Smooth rendering:** the photo has `will-change: transform` (its own GPU layer, so a large image is not
     repainted every frame) and the card has `isolation: isolate`, so the rounded clip is composited with it
     instead of flickering at the corners.
