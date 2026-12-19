@@ -73,7 +73,9 @@ has the Navbar, so every page gets them, and they are visible in the Designer ca
 - the mobile menu: a native popover, page scroll locked while it is open.
 
 Everything else (hovers, focus states, colors) is native: Webflow states, Interactions and variables.
-Gallery pagination is [Finsweet Attributes](https://finsweet.com/attributes) v2 (List Load), set up with attributes in the Designer; no code for it lives here.
+Finsweet Attributes v2 (one script, `@finsweet/attributes@2` with `fs-list`, in the page `<head>`) handles three
+things, all set up with attributes in the Designer; no code for them lives here: Gallery pagination (List Load),
+the Gallery filter chips (List Filter, see below) and Previous / Next on look pages (List Previous Next, see below).
 
 ### Loading skeletons (site-wide)
 
@@ -157,6 +159,33 @@ interaction (scrubbed height, later transforms). On real phones it fell short in
 The script reads positions on every frame, so it can't drift, adds no library, and leaves the look in Webflow
 classes. Safari on older iPhones still renders the fade less smoothly than Chrome; that is the device, not the
 setup, and was accepted.
+
+### Gallery filters (Finsweet List Filter)
+
+The chips above the Gallery grid (All, Standard, Metallic, Candy, Custom) are a native Webflow form with radio
+inputs that share one `name`, wired with `fs-list-element="filters"`, `fs-list-field="tags"` and
+`fs-list-operator="contain"` (radios default to "equal", which would miss looks with several tags). Each card
+carries a hidden text bound to the CMS field **Filter Tags** (space-separated: Standard, Metallic, Candy, Custom;
+empty for the Coming soon placeholders). To add a look to a filter, fill in its Filter Tags.
+
+### Look pages: Previous / Next (Finsweet List Previous Next)
+
+`photoset_pager` at the bottom of the look template links the previous and next looks, in Gallery order.
+
+- **Source:** a hidden Collection List (`.photoset_pager-source`, `fs-list-element="list"`) of the Gallery,
+  sorted by Gallery Order. Finsweet finds the current look in it and copies its neighbours into the
+  `previous-item` / `next-item` slots. Each item is a link to its look page (`collectionPage`) with the name;
+  an empty `.photoset_pager-hit` stretched over the side makes the whole side clickable.
+- **Looping:** Finsweet stops at the ends, so the `previous-empty` / `next-empty` slots each hold a one-item
+  Collection List: the last look (Gallery Order descending) and the first look (ascending). No custom JS.
+- **Real looks only:** all three lists are filtered by *Demo Placeholder is Off*, so the Coming soon cards
+  are skipped. Set in the Designer (the API can't set Collection List filters).
+- **Hover:** IX3 "Pager previous hover" / "Pager next hover" glide the arrow 6 px outward, the site's arrow-link
+  rule; reduced motion skips it.
+
+Limits we accept: the pager does not remember a Gallery filter (Finsweet keeps that on the Gallery page; carrying
+it over would need our own code), and it follows Gallery Order only. Finsweet List works on up to 100 items per
+list without pagination, plenty for this gallery.
 
 ### Custom: starting point
 
