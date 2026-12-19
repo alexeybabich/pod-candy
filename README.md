@@ -184,8 +184,8 @@ empty for the Coming soon placeholders). To add a look to a filter, fill in its 
   rule; reduced motion skips it.
 
 Limits we accept: the pager does not remember a Gallery filter (Finsweet keeps that on the Gallery page; carrying
-it over would need our own code), and it follows Gallery Order only. Finsweet List works on up to 100 items per
-list without pagination, plenty for this gallery.
+it over would need our own code), and it follows Gallery Order only. The source list shows at most 100 items (Webflow's Collection List limit),
+plenty for this gallery.
 
 ### Custom: starting point
 
