@@ -109,7 +109,7 @@
   }
   // The start of the idea for a one-line label: whole words, about n characters.
   function snippet(text, n) {
-    n = n || 60;
+    n = n || 40;
     if (text.length <= n) return '“' + text + '”';
     var cut = text.slice(0, n);
     var space = cut.lastIndexOf(' ');

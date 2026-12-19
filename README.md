@@ -258,7 +258,7 @@ source it shows the default Petrol case.
 **Custom with no starting point (`base=blank`, or no base at all) shows a clear case:** the same AirPods 2
 render layers as Paint Express with a transparent fill, so the layout does not change and the case reads as
 unpainted, smoked glass. The title is *Custom design*, the line under it is the start of the visitor's idea in
-quotes (about 60 characters, cut at a word), or *Clear case · Details to follow* when they wrote nothing.
+quotes (about 40 characters, cut at a word, so it stays within two lines like the other specs), or *Clear case · Details to follow* when they wrote nothing.
 *Change* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
 render or photo; their *Change* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
 `catalog.snippet()` in `catalog.js`. Shipping comes from the destination select (Shipping Destinations); the deposit and
