@@ -335,6 +335,18 @@ Test scripts on the **published** site while serving them from your machine — 
 
 Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
 
+### Craft: Watch the film
+
+There is no film: Pod Candy is a concept. *Watch the film* in The craft (Home) is still a real link, so it
+behaves like one. The whole row (`.craft_play`: play button, title and running time) is a Link Block to
+`/film`, a page that does not exist, so it lands on the site's 404, the same as *Contact us*.
+
+- **Hover, as in Figma** (`button-icon`, Icon=play, State=hover): the circle fill goes from 6% to 12% white.
+  The play button is an SVG with the 6% fill drawn in, so IX3 *Craft play hover* fades in a 6% white
+  background behind it (`.craft_play-icon` has a 50% radius to keep it in the circle). Native, no custom code;
+  reduced motion skips straight to the end state.
+- **Focus** uses the site-wide outline on links.
+
 ### Home hero photo
 
 The site shows the whole 1536×864 hero render and crops it with CSS (`.hero_visual-image`); `.hero_reflection`
