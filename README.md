@@ -335,7 +335,7 @@ Test scripts on the **published** site while serving them from your machine — 
 
 Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
 
-### Craft: Watch the film
+### Craft: Watch the film and photo hover
 
 There is no film: Pod Candy is a concept. *Watch the film* in The craft (Home) is still a real link, so it
 behaves like one. The whole row (`.craft_play`: play button, title and running time) is a Link Block to
@@ -346,6 +346,9 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
   background behind it (`.craft_play-icon` has a 50% radius to keep it in the circle). Native, no custom code;
   reduced motion skips straight to the end state.
 - **Focus** uses the site-wide outline on links.
+- **Photo hover:** pointing anywhere on the card (`.craft_film`) zooms the photo (`.craft_film-image`) to 105%
+  in 0.3 s, the same move and easing as the Gallery look cards (IX3 *Craft film hover*). Only the play row is a
+  link; the card's `overflow: hidden` keeps the zoom inside its rounded edge.
 
 ### Home hero photo
 
