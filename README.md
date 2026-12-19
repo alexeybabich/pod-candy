@@ -132,6 +132,18 @@ The preview stays hidden until every layer of the selected configuration has loa
 LED appear together). While a configuration loads, the controls and the Order / Customize buttons are dimmed
 and locked (`pc-loading`); the dimming starts after 150 ms, so cached switches don't flicker.
 
+### Express on phones: sticky, cropping preview
+
+On phones (Webflow "tiny", up to 479 px) the preview sticks to the top while the controls scroll under it. The
+look is native Webflow: `express_preview-wrapper` is `position: sticky`, `express_preview-crop` inside it carries
+the black band (Background/primary, carried to the screen edges by a box-shadow) and `express_preview-fade`, a
+72 px fade at its bottom (opacity 0 at rest, so the case shows whole). Once the preview sticks, `express.js`
+turns the next 120 px of scroll into progress: the crop window rises 82 px while the case moves down 82 px, so
+the case stays put and its bottom is cut just below the LED (372 → 290 px), and the fade comes in. Only
+transforms and opacity change, read fresh on every frame. It started as an IX3 scroll interaction, but on real
+phones IX3 starts late (after all of Webflow's scripts), measured its range before the page settled and missed
+the crop at times; the script is lighter and never drifts. The preview lets go where the configurator ends.
+
 ### Custom: starting point
 
 `/custom` shows "Not sure where to start?". With `?from=express&model=…&color=…&finish=…` or `?from=look&look=<slug>`

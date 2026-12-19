@@ -404,6 +404,56 @@
 
   render();
 
+  // ---- Phone: crop the sticky preview ---------------------------------------
+  // On phones (Webflow "tiny") the preview sticks to the top while the controls
+  // scroll under it (native position: sticky). Over the next 120 px of scroll
+  // the crop window rises 82 px and the case moves down 82 px, so the case stays
+  // put while its bottom is cut just below the LED, and the bottom fade shows.
+  // The look lives in Webflow classes; this only sets the progress. Positions
+  // are read on every frame, so late fonts or pictures can't throw it off.
+  // Transforms and opacity only: no layout work while scrolling.
+  (function () {
+    var crop = $('.express_preview-crop', preview);
+    var shot = $('.express_render', preview);
+    var fade = $('.express_preview-fade', preview);
+    var controls = $('.express_controls');
+    if (!crop || !shot || !fade || !controls) return;
+    var phone = window.matchMedia('(max-width: 479px)');
+    var CUT = 82, RANGE = 120;
+    var last = -1, queued = false;
+
+    function apply(p) {
+      if (p === last) return;
+      last = p;
+      var y = (CUT * p).toFixed(2);
+      crop.style.transform = p ? 'translate3d(0,-' + y + 'px,0)' : '';
+      shot.style.transform = p ? 'translate3d(0,' + y + 'px,0)' : '';
+      fade.style.opacity = p ? p.toFixed(3) : '';
+    }
+
+    function update() {
+      queued = false;
+      if (!phone.matches) return apply(0);
+      // The controls sit one row gap below the preview: when the preview has
+      // just stuck, their top is the preview height plus that gap.
+      var gap = parseFloat(getComputedStyle(preview.parentNode).rowGap) || 0;
+      var start = preview.offsetHeight + gap;
+      var p = (start - controls.getBoundingClientRect().top) / RANGE;
+      apply(p <= 0 ? 0 : p >= 1 ? 1 : p);
+    }
+
+    function queue() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    if (phone.addEventListener) phone.addEventListener('change', queue);
+    queue();
+  })();
+
   // Tabs are wired by webflow.js, so switch the tab once Webflow is ready
   window.Webflow = window.Webflow || [];
   window.Webflow.push(function () {
