@@ -335,6 +335,19 @@ Test scripts on the **published** site while serving them from your machine — 
 
 Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
 
+### Units
+
+- **Sizes, spacing, type and radii are in rem** (1rem = 16px), as Client-First expects, so the layout scales
+  with the visitor's font size. Values come straight from the Figma pixels, which are mostly on a 4px grid
+  (0.25rem steps). Some exact pixel sizes from the design, like swatches, the Matte switch and text widths,
+  give finer steps such as 2.375rem (38px); all are whole pixels.
+- **A few things stay in px on purpose**, because they must not grow with the font size: 1px borders and
+  hairlines, focus outlines (2px, offset 2–4px), the pill radius (999px) and the 1.5px ring on the selected
+  swatch. At larger font sizes these would just turn thick and blurry.
+- **Buttons and inputs use 15px padding (0.9375rem), not 16px.** With the 1px border the box still lands on
+  the grid: 16px vertically, 32px horizontally on buttons.
+- Radius/medium is 6px (0.375rem), the one radius off the 4px grid. Kept on purpose.
+
 ## Conventions
 
 - **One file per page or feature.** Code loads only on the page that needs it.
