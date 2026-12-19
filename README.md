@@ -182,7 +182,7 @@ The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, 
 
 
 **References upload is a picture of one, on purpose.** The Custom page sits inside a Webflow Form block only for
-its native fields (the idea textarea); nothing is submitted to Webflow — "Continue" carries the choice to
+its native fields (the idea textarea); nothing is submitted to Webflow — the deposit button is a link that carries the choice to
 Checkout in the URL. The "Drop your images here" block is plain divs, not a file field: a portfolio concept has
 nowhere to send customer photos, and Webflow's file upload field needs a paid site plan. So it ships in its
 disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzone.is-disabled` (opacity 0.5,
