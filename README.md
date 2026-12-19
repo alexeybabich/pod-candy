@@ -174,6 +174,10 @@ name, description, price, paint, finish, design, colors (solid looks), lead time
 page **Assets › Source photos** (frame `gallery-singles`), and their share images on **Assets › OG images ·
 looks** (component `og-look`, exported as JPG into the item's OG Image field).
 
+The Home hero photo lives in the same Figma section (`home-hero`): an AirPods 2 case generated in Figma,
+1536×864, framed to match the earlier render. The site shows the whole image and crops it with CSS
+(`.hero_visual-image`), so a replacement must keep the case in the same spot.
+
 The Coming soon placeholders that once filled the grid were deleted. The **Demo Placeholder** switch stays in
 the collection, unused, in case a placeholder card is needed again.
 
