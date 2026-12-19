@@ -163,9 +163,14 @@ setup, and was accepted.
 ### Gallery content
 
 The Gallery holds 42 looks, all AirPods 2, sorted by **Gallery Order** and shown 12 per page (Finsweet List
-Load), so the fourth page is shorter by design. Looks 1–12 were made by hand; looks 13–42 were generated in Figma
-(Figma AI images, one photo each) and filled in through the Webflow API: name, description, price, paint,
-finish, design, colors (solid looks), lead time, caption and Filter Tags. Their source photos sit on the Figma
+Load), so the fourth page is shorter by design.
+
+- **Looks 1–3 are complete reference looks** with four photos each: they show the full photoset and lightbox.
+- **The other 39 have a single photo by design:** enough for the grid, filters and pager, without padding
+  the demo.
+
+Looks 13–42 were generated in Figma (Figma AI images, one photo each) and filled in through the Webflow API:
+name, description, price, paint, finish, design, colors (solid looks), lead time, caption and Filter Tags. Their source photos sit on the Figma
 page **Assets › Source photos** (frame `gallery-singles`), and their share images on **Assets › OG images ·
 looks** (component `og-look`, exported as JPG into the item's OG Image field).
 
