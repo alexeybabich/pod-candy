@@ -347,14 +347,19 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
   reduced motion skips straight to the end state.
 - **Focus** uses the site-wide outline on links.
 - **Photo hover:** pointing anywhere on the card (`.craft_film`) starts a slow, camera-style push-in on the
-  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, IX3 *Craft film hover*. It is slower
-  than the Gallery cards on purpose: this is the film section. Only the play row is a link; the card's
-  `overflow: hidden` keeps the zoom inside its rounded edge.
-  - **Easing is an even ease-in-out** (`cubic-bezier(0.37, 0, 0.63, 1)`). The site's usual ease-out did most of
-    the zoom in the first half-second and then crawled, which read as a jolt and a stall over 2.4 s.
-  - **Smooth rendering, set in the Style panel:** the photo has `will-change: transform` (its own GPU layer, so
-    a large image is not repainted every frame) and the card has `isolation: isolate`, so the rounded clip is
-    composited with it instead of flickering at the corners.
+  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, with an even ease-in-out
+  (`cubic-bezier(0.37, 0, 0.63, 1)`). It is slower than the Gallery cards on purpose: this is the film section.
+  Only the play row is a link; the card's `overflow: hidden` keeps the zoom inside its rounded edge.
+  - **Built to survive any mouse movement.** The motion is a CSS transition, not an IX3 tween. IX3 *Craft film
+    hover* only adds the combo class `is-push-in` on mouse enter and removes it on leave (instant Set actions,
+    split hover trigger). The combo sets `scale(1.06)` with a 2.4 s transition; the base class transitions back
+    in 1.6 s. A CSS transition always restarts from the frame it is on, so darting in and out, fast or slow,
+    just turns the zoom around smoothly. With IX3 tweens the hover-in and hover-out timelines fought each other
+    and replayed from stored start values, which showed as jumps and skipped frames. All of it is set in the
+    Style panel and Interactions; no custom code.
+  - **Smooth rendering:** the photo has `will-change: transform` (its own GPU layer, so a large image is not
+    repainted every frame) and the card has `isolation: isolate`, so the rounded clip is composited with it
+    instead of flickering at the corners.
 
 ### Home hero photo
 
