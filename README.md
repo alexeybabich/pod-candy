@@ -347,10 +347,14 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
   reduced motion skips straight to the end state.
 - **Focus** uses the site-wide outline on links.
 - **Photo hover:** pointing anywhere on the card (`.craft_film`) starts a slow, camera-style push-in on the
-  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, with the site's soft ease-out
-  (`cubic-bezier(0.22, 1, 0.36, 1)`), IX3 *Craft film hover*. It is slower than the Gallery cards on purpose:
-  this is the film section. Only the play row is a link; the card's `overflow: hidden` keeps the zoom inside
-  its rounded edge.
+  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, IX3 *Craft film hover*. It is slower
+  than the Gallery cards on purpose: this is the film section. Only the play row is a link; the card's
+  `overflow: hidden` keeps the zoom inside its rounded edge.
+  - **Easing is an even ease-in-out** (`cubic-bezier(0.37, 0, 0.63, 1)`). The site's usual ease-out did most of
+    the zoom in the first half-second and then crawled, which read as a jolt and a stall over 2.4 s.
+  - **Smooth rendering, set in the Style panel:** the photo has `will-change: transform` (its own GPU layer, so
+    a large image is not repainted every frame) and the card has `isolation: isolate`, so the rounded clip is
+    composited with it instead of flickering at the corners.
 
 ### Home hero photo
 
