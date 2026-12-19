@@ -346,9 +346,11 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
   background behind it (`.craft_play-icon` has a 50% radius to keep it in the circle). Native, no custom code;
   reduced motion skips straight to the end state.
 - **Focus** uses the site-wide outline on links.
-- **Photo hover:** pointing anywhere on the card (`.craft_film`) zooms the photo (`.craft_film-image`) to 105%
-  in 0.3 s, the same move and easing as the Gallery look cards (IX3 *Craft film hover*). Only the play row is a
-  link; the card's `overflow: hidden` keeps the zoom inside its rounded edge.
+- **Photo hover:** pointing anywhere on the card (`.craft_film`) starts a slow, camera-style push-in on the
+  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, with the site's soft ease-out
+  (`cubic-bezier(0.22, 1, 0.36, 1)`), IX3 *Craft film hover*. It is slower than the Gallery cards on purpose:
+  this is the film section. Only the play row is a link; the card's `overflow: hidden` keeps the zoom inside
+  its rounded edge.
 
 ### Home hero photo
 
