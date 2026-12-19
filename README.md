@@ -4,6 +4,8 @@ Custom CSS and JavaScript for **Pod Candy**, a portfolio concept of a store for 
 
 Everything that can be done natively in Webflow is done natively. This repository holds only what can't: small CSS overrides and page scripts.
 
+**Live site:** [pod-candy.webflow.io](https://pod-candy.webflow.io). Pod Candy is not a real store: nothing can be bought, the contacts are fictional, and the site is kept out of search engines on purpose.
+
 ## How it's served
 
 The repo is deployed to **Webflow Cloud** as a no‑framework static app (`webflow.json` → `"framework": "static"`).
@@ -57,6 +59,20 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 ```
 
 Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
+
+### Site-wide CSS (Navbar embed)
+
+A few styles have no native Webflow control, so they live in an embed inside the **Navbar** component. Every page
+has the Navbar, so every page gets them, and they are visible in the Designer canvas:
+
+- the current page underline in the nav and text selection, both in the single accent (`Accent/primary`);
+- keyboard focus ring on the Matte switch (its checkbox is invisible);
+- customizable selects (`appearance: base-select`, Chromium): dark picker, accent highlight and checkmark, a chevron that lightens on hover and flips when open. Safari and Firefox keep the native select;
+- `prefers-reduced-motion: reduce`: hovers change state without moving, loading skeletons stay still;
+- the mobile menu: a native popover, page scroll locked while it is open.
+
+Everything else (hovers, focus states, colors) is native: Webflow states, Interactions and variables.
+Gallery pagination is [Finsweet Attributes](https://finsweet.com/attributes) v2 (List Load), set up with attributes in the Designer; no code for it lives here.
 
 ### Loading skeletons (site-wide)
 
@@ -237,7 +253,7 @@ Dev mode only affects your browser; visitors always get the Webflow Cloud versio
 
 - **One file per page or feature.** Code loads only on the page that needs it.
 - **Scripts find elements by `data-pc="…"` attributes, not by classes.** Client‑First classes can be renamed in Webflow without breaking scripts.
-- **CSS that must be visible in the Webflow Designer canvas** lives in the site's *Global Styles* embed instead; it's noted in this README when that happens.
+- **CSS that must be visible in the Webflow Designer canvas** lives in the Navbar embed instead (see *Site-wide CSS* above).
 - Plain CSS and JavaScript, no build step.
 
 ## License
