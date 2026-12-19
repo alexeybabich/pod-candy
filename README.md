@@ -161,7 +161,7 @@ The data comes from the hidden `[data-pc="catalog"]` block on the page (Models, 
 `/checkout?from=express&model=…&color=…&finish=…`, `?from=look&look=<slug>` or
 `?from=custom&base=express|look&…` (custom: only the deposit is due now). Without a valid source it shows
 the default Petrol case. Shipping comes from the destination select (Shipping Destinations); the deposit and
-the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="8.25"`.
+the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="10.25"` (Los Angeles).
 "Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation.
 
 ```html
