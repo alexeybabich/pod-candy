@@ -81,7 +81,7 @@ Wherever a script fills something in, the element carries `data-pc-skeleton` (`b
 texts and amounts). While the page waits for its script (`html.pc-wait`) or a picture is loading
 (`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
 inactive while waiting. `stage` (the Express preview) shows a centered square instead of filling the whole
-cell. On Express the preview also breathes while a new color loads (`pc-loading`). The pulse is an opacity
+cell. On Express the preview also breathes while a new color loads (`pc-loading`). A new configuration appears only once all its layers have loaded **and decoded** (`img.decode()`): phones, Safari above all, decode AVIF after the load event, and without the wait the bare fill color would flash for a few frames. The pulse is an opacity
 fade with no movement. With `prefers-reduced-motion: reduce` the Navbar embed switches the pulse and the
 breathing off (the placeholders stay, still and dimmed), together with the hover lifts and arrow glides.
 

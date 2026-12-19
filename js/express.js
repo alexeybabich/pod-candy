@@ -143,7 +143,7 @@
 
   // ---- Rendering ------------------------------------------------------------
 
-  // A configuration is shown only when all its layers have loaded: the fill
+  // A configuration is shown only when all its layers have loaded and decoded: the fill
   // color, shading, inside and LED appear together, so a slow connection never
   // shows a bare color square or a mix of the old and new configuration.
   // While layers load, the <head> snippet dims and locks the controls
@@ -168,6 +168,18 @@
       return;
     }
     preload(url, done);
+  }
+
+  // "Loaded" is not "ready to paint": phones (Safari above all) decode AVIF
+  // after the load event, so for a few frames only the fill color would show.
+  // Wait for the decode too: the picture already on the page, or a copy of the
+  // new file (decoding it fills the browser's cache, so the swap paints at
+  // once). If decode() is missing or fails, carry on as before.
+  function whenDecoded(img, url, done) {
+    var target = img && url && src(img) === url ? img : null;
+    if (!target && url) { target = new Image(); target.src = url; }
+    if (!target || typeof target.decode !== 'function') return done();
+    target.decode().then(done, done);
   }
 
   function setImage(img, url) {
@@ -254,9 +266,9 @@
     var one = function () {
       if (--pending === 0 && mine === token) commit(c);
     };
-    whenReady(ui.shade, c.shade, one);
-    whenReady(ui.inside, c.model.inside, one);
-    whenReady(ui.led, c.model.led, one);
+    [[ui.shade, c.shade], [ui.inside, c.model.inside], [ui.led, c.model.led]].forEach(function (layer) {
+      whenReady(layer[0], layer[1], function () { whenDecoded(layer[0], layer[1], one); });
+    });
   }
 
   function markSelection() {
