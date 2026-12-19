@@ -65,6 +65,7 @@ Page scripts are never linked directly: each page links `loader.js` and names it
 A few styles have no native Webflow control, so they live in an embed inside the **Navbar** component. Every page
 has the Navbar, so every page gets them, and they are visible in the Designer canvas:
 
+- `scrollbar-gutter: stable` on `html`, so a page never shifts sideways when its scrollbar appears or when the mobile menu locks scrolling;
 - the current page underline in the nav and text selection, both in the single accent (`Accent/primary`);
 - keyboard focus ring on the Matte switch (its checkbox is invisible);
 - customizable selects (`appearance: base-select`, Chromium): dark picker, accent highlight and checkmark, a chevron that lightens on hover and flips when open. Safari and Firefox keep the native select;
