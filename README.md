@@ -174,12 +174,6 @@ name, description, price, paint, finish, design, colors (solid looks), lead time
 page **Assets › Source photos** (frame `gallery-singles`), and their share images on **Assets › OG images ·
 looks** (component `og-look`, exported as JPG into the item's OG Image field).
 
-The Home hero photo lives in the same Figma section (`home-hero`): an AirPods 2 case generated in Figma,
-1536×864, on pure black with no reflection of its own. The site shows the whole image and crops it with CSS
-(`.hero_visual-image`), and `.hero_reflection` mirrors the same image below a fixed line at 93.04% of the
-visual's height. A replacement must keep the case in the same spot, with its base exactly on that line;
-otherwise two reflections overlap.
-
 The Coming soon placeholders that once filled the grid were deleted. The **Demo Placeholder** switch stays in
 the collection, unused, in case a placeholder card is needed again.
 
@@ -340,6 +334,13 @@ Test scripts on the **published** site while serving them from your machine — 
 4. Turn it off with `?pc-dev=0`.
 
 Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
+
+### Home hero photo
+
+The site shows the whole 1536×864 hero render and crops it with CSS (`.hero_visual-image`); `.hero_reflection`
+mirrors the same image below a fixed line at 93.04% of the visual's height. A replacement photo must keep the
+case in the same spot with its base exactly on that line, or two reflections overlap. (An AirPods 2 version
+was tried and rolled back: the original render reads better.)
 
 ### Units
 
