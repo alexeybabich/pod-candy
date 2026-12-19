@@ -140,7 +140,9 @@ the black band (Background/primary, carried to the screen edges by a box-shadow)
 72 px fade at its bottom (opacity 0 at rest, so the case shows whole). Once the preview sticks, `express.js`
 turns the next 120 px of scroll into progress: the crop window rises 82 px while the case moves down 82 px, so
 the case stays put and its bottom is cut just below the LED (372 → 290 px), and the fade comes in. Only
-transforms and opacity change, read fresh on every frame. The preview lets go where the configurator ends.
+transforms and opacity change, read fresh on every frame. The preview lets go where the configurator ends. Taps follow what is visible: the wrapper is `pointer-events: none`
+and only `express_preview-crop` takes them, so once the window rises the controls in the cut-away band (the
+model select first) can be tapped, while the case itself still covers the controls behind it.
 
 **Why a script and not IX3.** The site builds natively wherever it can, and this started as an IX3 scroll
 interaction (scrubbed height, later transforms). On real phones it fell short in three ways:
