@@ -140,6 +140,8 @@ and locked (`pc-loading`); the dimming starts after 150 ms, so cached switches d
 
 Swatches use a 4 px gap on both axes. Paint tabs use `clamp(0.875rem, 1.875vw, 1.5rem)`. The Figma `Express/paint-tab-gap` variable records reference values for the 1920, 834 and 393 px frames (24, 15.64 and 14 px). The shared picker inherits the Layout mode of its frame.
 
+Tab focuses the selected swatch. Right/Down and Left/Up move to the next and previous visible colors, wrapping within the current paint type. The selected swatch scrolls into view. Tab continues to Matte.
+
 The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
 
 On desktop, `.express_summary-column` has a 14rem minimum. Order Now fills the available width up to 15rem. The swatches and preview retain their 233 px and 439 px minima.
