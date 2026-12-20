@@ -454,10 +454,80 @@
     queue();
   })();
 
+  // Keep scrolling native. Draw the rail outside Webflow's clipped tab content.
+  function setupPaletteScrollbars() {
+    if (!window.ResizeObserver || !window.CSS || !CSS.supports('scrollbar-width', 'none')) return;
+    var style = document.createElement('style');
+    style.textContent = [
+      '.express_palette.has-rail { scrollbar-width: none; }',
+      '.express_palette-scrollbar { position: absolute; z-index: 1; width: 14px; touch-action: none; cursor: pointer; }',
+      '.express_palette-scrollbar::before, .express_palette-scrollbar-thumb { position: absolute; left: 6px; width: 2px; border-radius: 999px; }',
+      '.express_palette-scrollbar::before { content: ""; inset-block: 0; background: rgb(255 255 255 / 12%); }',
+      '.express_palette-scrollbar-thumb { top: 0; background: rgb(255 255 255 / 40%); }',
+      '@media (forced-colors: active) { .express_palette.has-rail { scrollbar-width: auto; } .express_palette-scrollbar { display: none; } }'
+    ].join('\n');
+    document.head.appendChild(style);
+
+    $('.express_palette').forEach(function (box) {
+      var tabs = box.closest('.w-tabs');
+      var grid = $('.express_swatches', box) || $('.w-dyn-items', box);
+      if (!tabs || !grid) return;
+      var rail = document.createElement('div');
+      var thumb = document.createElement('div');
+      rail.className = 'express_palette-scrollbar';
+      rail.setAttribute('aria-hidden', 'true');
+      rail.hidden = true;
+      thumb.className = 'express_palette-scrollbar-thumb';
+      rail.appendChild(thumb);
+      tabs.appendChild(rail);
+      box.classList.add('has-rail');
+
+      var range, travel, grab;
+      function paint() {
+        if (rail.hidden) return;
+        var progress = Math.max(0, Math.min(1, box.scrollTop / range));
+        thumb.style.transform = 'translateY(' + travel * progress + 'px)';
+      }
+      function measure() {
+        var height = box.clientHeight;
+        range = box.scrollHeight - height;
+        rail.hidden = !height || range <= 0;
+        if (rail.hidden) return;
+        var rect = box.getBoundingClientRect();
+        var origin = tabs.getBoundingClientRect();
+        rail.style.top = rect.top - origin.top - tabs.clientTop + 'px';
+        // The 14px hit area starts 4px out, placing its centered 2px line at 10px.
+        rail.style.left = rect.right - origin.left - tabs.clientLeft + 4 + 'px';
+        rail.style.height = height + 'px';
+        var size = height * height / box.scrollHeight;
+        travel = height - size;
+        thumb.style.height = size + 'px';
+        paint();
+      }
+      function drag(e) {
+        if (!rail.hasPointerCapture(e.pointerId) || !travel) return;
+        box.scrollTop = (e.clientY - rail.getBoundingClientRect().top - grab) * range / travel;
+      }
+      rail.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || !e.isPrimary) return;
+        var rect = thumb.getBoundingClientRect();
+        grab = e.clientY >= rect.top && e.clientY <= rect.bottom ? e.clientY - rect.top : rect.height / 2;
+        rail.setPointerCapture(e.pointerId);
+        drag(e);
+      });
+      rail.addEventListener('pointermove', drag);
+      box.addEventListener('scroll', paint, { passive: true });
+      var observer = new ResizeObserver(measure);
+      [tabs, box, grid].forEach(function (node) { observer.observe(node); });
+      measure();
+    });
+  }
+
   // Tabs are wired by webflow.js, so switch the tab once Webflow is ready
   window.Webflow = window.Webflow || [];
   window.Webflow.push(function () {
     openPaintTab(colors[state.color].paint);
+    setupPaletteScrollbars();
   });
   }
 })();
