@@ -60,7 +60,7 @@
     };
 
     var deposit = Number(ui.summary && ui.summary.getAttribute('data-pc-deposit')) || 0;
-    var taxRate = (Number(ui.summary && ui.summary.getAttribute('data-pc-tax')) || 0) / 100;
+    var taxRate = (Number(ui.summary && ui.summary.getAttribute('data-pc-tax')) || 0);
 
     // Link text sits next to the arrow image: replace only the text.
     function setLinkText(link, text) {
@@ -169,14 +169,17 @@
       if (custom) {
         total = deposit;
       } else {
-        var ship = d ? d.price : 0;
-        var tax = Math.round((item.price + ship) * taxRate * 100) / 100;
-        total = item.price + ship + tax;
+        var totals = cat.orderTotals(item.price, d, taxRate);
+        total = totals.total;
         if (d) setText(ui.shipLabel, 'Shipping · ' + d.name);
-        setText(ui.shipPrice, cat.money(ship, true));
-        setText(ui.tax, cat.money(tax, true));
+        setText(ui.shipPrice, cat.money(totals.shipping, true));
+        setText(ui.tax, cat.money(totals.tax, true));
       }
-      if (d) setText(ui.destText, d.text);
+      if (d) {
+        var notice = !custom && d.slug === 'outside-us'
+          ? ' Local taxes and import duties may apply on delivery.' : '';
+        setText(ui.destText, d.text + notice);
+      }
       setText(ui.total, cat.money(total, true));
 
       if (d) order.set('dest', d.slug); else order.delete('dest');

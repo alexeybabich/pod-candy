@@ -47,7 +47,7 @@
 
     var summary = pc('summary');
     var deposit = Number(summary && summary.getAttribute('data-pc-deposit')) || 0;
-    var taxRate = (Number(summary && summary.getAttribute('data-pc-tax')) || 0) / 100;
+    var taxRate = (Number(summary && summary.getAttribute('data-pc-tax')) || 0);
     var dest = cat.dest(params.get('dest')) || cat.dests['inside-us'] || cat.destList[0] || null;
 
     var name, spec, price;
@@ -76,8 +76,7 @@
     if (custom) {
       total = deposit;
     } else {
-      var ship = dest ? dest.price : 0;
-      total = price + ship + Math.round((price + ship) * taxRate * 100) / 100;
+      total = cat.orderTotals(price, dest, taxRate).total;
     }
 
     // A stable order number for the same order, so a reload doesn't change it.

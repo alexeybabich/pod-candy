@@ -286,7 +286,9 @@ quotes (about 40 characters, cut at a word, so it stays within two lines like th
 *Change* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
 render or photo; their *Change* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
 `catalog.snippet()` in `catalog.js`. Shipping comes from the destination select (Shipping Destinations); the deposit and
-the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="10.25"` (Los Angeles).
+the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="10.25"` (illustrative U.S. rate).
+
+Checkout and confirmation share `catalog.orderTotals()`. For `inside-us`, the demo applies 10.25% to the item plus shipping. For `outside-us`, it collects zero tax and warns that local taxes and import duties may apply on delivery. Shipping prices come from the CMS. Round tax once in cents using basis points. Keep both summary attributes in sync. Custom deposits exclude shipping and tax.
 "Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation.
 
 ```html

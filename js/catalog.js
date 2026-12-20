@@ -117,6 +117,15 @@
     return '“' + cut.replace(/[\s,.;:—-]+$/, '') + '…”';
   }
 
+  // Portfolio demo: round once per order in cents, using basis points.
+  function orderTotals(price, destination, usPercent) {
+    var shipping = destination ? destination.price : 0;
+    var subtotal = Math.round(price * 100) + Math.round(shipping * 100);
+    var bps = destination && destination.slug === 'outside-us' ? 0 : Math.round(usPercent * 100);
+    var tax = Math.round(subtotal * bps / 10000);
+    return { shipping: shipping, tax: tax / 100, total: (subtotal + tax) / 100 };
+  }
+
   function money(n, cents) {
     return '$' + n.toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
   }
@@ -181,6 +190,6 @@
   window.PodCandy.catalog = {
     models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
     express: express, look: look, clear: clear, idea: idea, snippet: snippet, IDEA_MAX: IDEA_MAX,
-    dest: dest, money: money, setImage: setImage, paintRender: paintRender
+    dest: dest, orderTotals: orderTotals, money: money, setImage: setImage, paintRender: paintRender
   };
 })();
