@@ -189,6 +189,8 @@ In Webflow, `Sizes → Gallery/page-link-size` controls both dimensions of `.gal
 
 ### Gallery filters (Finsweet List Filter)
 
+Keep 8 px between chips on both axes. `.filter_chip` supplies the horizontal margin and `.gallery_filters-form` offsets the first chip. Use only a row gap on the form to avoid doubling the horizontal spacing. From the last filter row to the cards, `.gallery_component` uses 4rem on desktop, 3rem on tablet and landscape phones, and 2.5rem on portrait phones.
+
 The chips above the Gallery grid (All, Standard, Metallic, Candy, Custom) are a native Webflow form with radio
 inputs that share one `name`, wired with `fs-list-element="filters"`, `fs-list-field="tags"` and
 `fs-list-operator="contain"` (radios default to "equal", which would miss looks with several tags). Each card
@@ -260,6 +262,8 @@ disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzon
 (`.custom_drop-tile.is-extra` hides the last two below 768 px), as in the mobile prototype.
 
 ### Checkout layout
+
+In Figma, `Checkout/form-gap` matches the 3.5rem (56 px) gap on `.order_main` between the heading and form groups. When stacked, the summary follows the form after 4rem (64 px), including on phones.
 
 The [desktop frame](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=359-3494) shows the Webflow proportions at a 1280 px container width. `.order_main` uses 55.7% and `.order_summary` uses 31.6%. The parent distributes remaining space between them with a 3rem minimum gap. At tablet and below, the form fills the container and the summary aligns left with a 32rem maximum width.
 
