@@ -417,6 +417,8 @@ was tried and rolled back: the original render reads better.)
 
 ### Section spacing
 
+On Express, keep 3rem below the configurator at all breakpoints. Good to know adds the responsive small section padding, giving a combined gap of 96 / 88 / 80 px on desktop / tablet / mobile. In Figma, `express_layout` uses `Spacing/large` for the fixed part.
+
 Home keeps the Hero composition. Lineup and Custom size to their content. Adjacent sections each contribute one small padding, giving Craft → Lineup and Lineup → Custom gaps of 96 / 80 / 64 px on desktop / tablet / mobile at the default font size.
 
 Use `padding-section-page` on the last section of Home, Express, Gallery and Checkout. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
