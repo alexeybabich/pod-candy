@@ -383,9 +383,13 @@ Dev mode only affects your browser; visitors always get the Webflow Cloud versio
 
 ### Craft: Watch the film and photo hover
 
-There is no film: Pod Candy is a concept. *Watch the film* in The craft (Home) is still a real link, so it
-behaves like one. The whole row (`.craft_play`: play button, title and running time) is a Link Block to
-`/film`, a page that does not exist, so it lands on the site's 404, the same as *Contact us*.
+*Watch the film* in The Craft uses a single Link Block (`.craft_play`) for the button, title and runtime.
+It temporarily points to `/film` (404) until the video is ready. The planned player will use a site-hosted
+copy of the short film. The footer YouTube icon will link to the published video on Alexey Babich’s channel.
+
+*Contact us* intentionally opens `/contact` to showcase the “A little off track” 404 page for this concept store.
+Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
++1 310 555 0194 (`https://wa.me/13105550194`). Set the URL in Webflow link settings only to avoid duplicate hrefs.
 
 - **Hover, as in Figma** (`button-icon`, Icon=play, State=hover): the circle fill goes from 6% to 12% white.
   The play button is an SVG with the 6% fill drawn in, so IX3 *Craft play hover* fades in a 6% white
