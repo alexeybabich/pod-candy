@@ -201,6 +201,28 @@ the collection, unused, in case a placeholder card is needed again.
 
 In Webflow, `Sizes → Gallery/page-link-size` controls both dimensions of `.gallery_page-link`. The [Gallery list](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2516-7500) keeps six controls centered in one row with 8 px gaps. At the default root font size, each control is 40 px at 320–374 px and 48 px from 375 px. The compact row takes 280 px, leaving 20 px on either side at 320 px. This rule does not apply to individual Look pages.
 
+### Gallery cover priority
+
+Gallery only (`/gallery`) · Page Settings → Inside `<head>`, before the existing Finsweet script.
+
+Keep the CMS image set to lazy in Designer. During HTML parsing, this snippet promotes only the first `main img.gallery_photo` to eager loading with high priority. It follows the initial CMS order and disconnects after finding the image or at DOMContentLoaded for an empty list. Filtering and pagination do not rerun it. If the selector changes, update it here and in Webflow.
+
+```html
+<script>
+(() => {
+  const observer = new MutationObserver(() => {
+    const cover = document.querySelector('main img.gallery_photo');
+    if (!cover) return;
+    observer.disconnect();
+    cover.fetchPriority = 'high';
+    cover.loading = 'eager';
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true });
+})();
+</script>
+```
+
 ### Gallery filters (Finsweet List Filter)
 
 Keep 8 px between chips on both axes. `.filter_chip` supplies the horizontal margin and `.gallery_filters-form` offsets the first chip. Use only a row gap on the form to avoid doubling the horizontal spacing. From the last filter row to the cards, `.gallery_component` uses 4rem on desktop, 3rem on tablet and landscape phones, and 2.5rem on portrait phones.
