@@ -401,6 +401,12 @@ was tried and rolled back: the original render reads better.)
   the grid: 16px vertically, 32px horizontally on buttons.
 - Radius/medium is 6px (0.375rem), the one radius off the 4px grid. Kept on purpose.
 
+### Typography
+
+Webflow hosts Newsreader (300, 400) and Hanken Grotesk (300, 400, 500, 700). The Base collection controls three font roles. Use `Font Family/heading` for Display and H1–H6, `Font Family/body` for reading text and `Font Family/ui` for controls, captions and prices. The corresponding Figma roles live in Font families. Change the family in both tools and check wrapping after the fonts load.
+
+Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.craft_step-text.is-ui` for regular UI copy and `.heading-style-h4.is-pager` for look navigation. The Home hero keeps its responsive size override. See [Text styles in Figma](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2026-2) for the type scale.
+
 ## Conventions
 
 - **One file per page or feature.** Code loads only on the page that needs it.
