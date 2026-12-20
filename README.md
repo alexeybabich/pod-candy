@@ -415,6 +415,12 @@ was tried and rolled back: the original render reads better.)
   the grid: 16px vertically, 32px horizontally on buttons.
 - Radius/medium is 6px (0.375rem), the one radius off the 4px grid. Kept on purpose.
 
+### Section spacing
+
+Home keeps the Hero composition. Lineup and Custom size to their content. Adjacent sections each contribute one small padding, giving Craft → Lineup and Lineup → Custom gaps of 96 / 80 / 64 px on desktop / tablet / mobile at the default font size.
+
+Use `padding-section-page` on the last section of Home, Express, Gallery and Checkout. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
+
 ### Typography
 
 Webflow hosts Newsreader (300, 400) and Hanken Grotesk (300, 400, 500, 700). The Base collection controls three font roles. Use `Font Family/heading` for Display and H1–H6, `Font Family/body` for reading text and `Font Family/ui` for controls, captions and prices. The corresponding Figma roles live in Font families. Change the family in both tools and check wrapping after the fonts load.
