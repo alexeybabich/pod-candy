@@ -55,10 +55,10 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 <link rel="stylesheet" href="https://pod-candy.webflow.io/code/css/lightbox.css">
 
 <!-- Page Settings → Before </body> -->
-<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="express"></script>
+<script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="express"></script>
 ```
 
-Page scripts are never linked directly: each page links `loader.js` and names its script in `data-pc-entry`.
+Use one external `loader.js` tag with `defer` in each of the six page footers listed above. The browser can finish parsing HTML while the loader downloads. The loader reads `data-pc-entry` from its own tag and loads the entries in sequence. Keep `catalog` first on Custom, Checkout and Order Confirmation. Keep the inline loading-state scripts in the head so placeholders apply before first paint.
 
 ### Site-wide CSS (Navbar embed)
 
@@ -259,7 +259,7 @@ below). The text sits in the page address, which is fine for a demo where nothin
 </script>
 
 <!-- Custom → Page Settings → Before </body> -->
-<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,custom"></script>
+<script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,custom"></script>
 ```
 
 
@@ -311,7 +311,7 @@ Custom hides `data-pc="shipping-group"` and disables its select. The request car
 </script>
 
 <!-- Checkout → Page Settings → Before </body> -->
-<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,checkout"></script>
+<script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,checkout"></script>
 ```
 
 
@@ -340,7 +340,7 @@ Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as 
 </script>
 
 <!-- Order Confirmation → Page Settings → Before </body> -->
-<script src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,confirmation"></script>
+<script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,confirmation"></script>
 ```
 
 
