@@ -9,7 +9,7 @@
  *                            -finish, -finish-name, -finish-price; image [data-pc="shade"]
  *   [data-pc="color-data"]   data-pc-color, -name, -paint; the color is the background
  *                            of the child [data-pc="color-hex"] (bound in Designer)
- *   [data-pc="look-data"]    data-pc-look, -name, -price, -order; image [data-pc="look-photo"]
+ *   [data-pc="look-data"]    data-pc-look, -name, -price, -order, -lead-time; image [data-pc="look-photo"]
  *   [data-pc="dest-data"]    data-pc-dest, -name, -price, -text, -order (Shipping Destinations; optional)
  *
  * Exposes window.PodCandy.catalog.
@@ -50,7 +50,7 @@
   $$('[data-pc="look-data"]').forEach(function (el) {
     var slug = attr(el, 'look');
     if (!slug) return;
-    looks[slug] = { slug: slug, name: attr(el, 'name'), price: num(attr(el, 'price')), order: num(attr(el, 'order')), photo: src(pc('look-photo', el)) };
+    looks[slug] = { slug: slug, leadTime: attr(el, 'lead-time').trim(), name: attr(el, 'name'), price: num(attr(el, 'price')), order: num(attr(el, 'order')), photo: src(pc('look-photo', el)) };
   });
 
   $$('[data-pc="dest-data"]').forEach(function (el) {
@@ -126,6 +126,23 @@
     return { shipping: shipping, tax: tax / 100, total: (subtotal + tax) / 100 };
   }
 
+  // The destination's dispatch promise is for Express. Gallery has its own lead time.
+  function lookShipping(look, dest) {
+    var lead = look.leadTime;
+    var fast = /^within\b/i.test(lead);
+    var match = /arrives in ([^·]+)/i.exec(dest.text);
+    var transit = match ? match[1].trim() : '';
+    var timing = !lead ? 'production time to be confirmed' :
+      fast ? 'ships ' + lead.toLowerCase() : 'made to order in ' + lead;
+    return {
+      label: fast ? 'Dispatch' : 'Production',
+      time: lead || 'To be confirmed',
+      transit: transit || 'To be confirmed',
+      description: 'DHL · ' + money(dest.price) + ' · ' + timing +
+        (transit ? ', then ' + transit + ' in transit' : '')
+    };
+  }
+
   function money(n, cents) {
     return '$' + n.toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
   }
@@ -190,6 +207,6 @@
   window.PodCandy.catalog = {
     models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
     express: express, look: look, clear: clear, idea: idea, snippet: snippet, IDEA_MAX: IDEA_MAX,
-    dest: dest, orderTotals: orderTotals, money: money, setImage: setImage, paintRender: paintRender
+    dest: dest, lookShipping: lookShipping, orderTotals: orderTotals, money: money, setImage: setImage, paintRender: paintRender
   };
 })();

@@ -189,6 +189,8 @@ the collection, unused, in case a placeholder card is needed again.
 
 ### Gallery pagination
 
+`visible-count-from` and `visible-count-to` show the page range. Use `fs-list-element="results-count"` for the filtered total, including after reset.
+
 In Webflow, `Sizes → Gallery/page-link-size` controls both dimensions of `.gallery_page-link`. The [Gallery list](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2516-7500) keeps six controls centered in one row with 8 px gaps. At the default root font size, each control is 40 px at 320–374 px and 48 px from 375 px. The compact row takes 280 px, leaving 20 px on either side at 320 px. This rule does not apply to individual Look pages.
 
 ### Gallery filters (Finsweet List Filter)
@@ -314,6 +316,10 @@ Custom hides `data-pc="shipping-group"` and disables its select. The request car
 Reads the same parameters Checkout passes (`from`, the selection, `idea`, `dest`) and recalculates the amount
 from the CMS — the URL never carries a price. A custom order with no starting point shows the clear case,
 *Custom design* and the start of the idea, with *Deposit paid*. Order number is derived from the order, so a reload keeps it.
+Checkout and Order Confirmation bind Gallery → Lead Time to `data-pc-lead-time` on each `look-data` item.
+For direct Gallery orders, the look controls production time. Shipping Destinations supplies the price and transit window after “arrives in”.
+Express retains its dispatch estimate. Test Copper fade with both destinations and a 24-hour look after changes.
+
 Custom requests show review, quote and approval steps instead of dispatch and transit times. Regular orders describe tracking via WhatsApp only.
 
 Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as on Checkout.

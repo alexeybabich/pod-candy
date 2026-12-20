@@ -88,8 +88,16 @@
     setText('item-spec', spec);
     if (dest) {
       setText('ship-to', dest.name);
-      var arrives = /arrives in ([^·]+)/i.exec(dest.text);
-      if (arrives) setText('delivery', arrives[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }));
+      if (look) {
+        var shipping = cat.lookShipping(look, dest);
+        setText('dispatch-label', shipping.label);
+        setText('dispatch', shipping.time);
+        setText('delivery-label', 'In transit');
+        setText('delivery', shipping.transit);
+      } else {
+        var arrives = /arrives in ([^·]+)/i.exec(dest.text);
+        if (arrives) setText('delivery', arrives[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }));
+      }
     }
     if (custom) {
       setText('status', "Request received");

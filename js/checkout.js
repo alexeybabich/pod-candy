@@ -191,7 +191,7 @@
       if (d) {
         var notice = d.slug === 'outside-us'
           ? ' Local taxes and import duties may apply on delivery.' : '';
-        setText(ui.destText, d.text + notice);
+        setText(ui.destText, (look ? cat.lookShipping(look, d).description + (notice ? '.' : '') : d.text) + notice);
       }
       setText(ui.total, cat.money(total, true));
 
