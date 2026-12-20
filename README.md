@@ -429,6 +429,8 @@ Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsA
 
 Home uses one 1672 × 941 Petrol PNG for the closed case and its mirrored reflection. The case has a recessed lid notch and a green status light. The [Figma desktop](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=288-1622) places the case to the right. Tablet and phone center it.
 
+The case and reflection share the same image URL. Both `.hero_visual-image` elements use `loading="eager"` and `fetchpriority="high"` so the first screen does not wait for lazy loading. Keep the two sources identical to allow reuse of the same request.
+
 Webflow crops `.hero_visual-image` at 164.58766% width and −2.72157% top. Left is −53.0862% on desktop and −67.8298% from tablet down. Keep the case base aligned with `.hero_reflection` at 93.04% of the visual height. The black backing hides the reflection baked into the PNG. The fade extends past the clipped edge and reaches solid black before it, preventing a hairline at fractional scales.
 
 The Open Graph image and Custom thumbnails are separate assets. Updating Home does not update those exports.
