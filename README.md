@@ -283,13 +283,15 @@ source it shows the default Petrol case.
 render layers as Paint Express with a transparent fill, so the layout does not change and the case reads as
 unpainted, smoked glass. The title is *Custom design*, the line under it is the start of the visitor's idea in
 quotes (about 40 characters, cut at a word, so it stays within two lines like the other specs), or *Clear case · Details to follow* when they wrote nothing.
-*Change* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
-render or photo; their *Change* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
+*Edit request* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
+render or photo; their *Edit request* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
 `catalog.snippet()` in `catalog.js`. Shipping comes from the destination select (Shipping Destinations); the deposit and
 the tax rate are attributes on the summary block: `data-pc-deposit="199"`, `data-pc-tax="10.25"` (illustrative U.S. rate).
 
 Checkout and confirmation share `catalog.orderTotals()`. For `inside-us`, the demo applies 10.25% to the item plus shipping. For `outside-us`, it collects zero tax and warns that local taxes and import duties may apply on delivery. Shipping prices come from the CMS. Round tax once in cents using basis points. Keep both summary attributes in sync. Custom deposits exclude shipping and tax.
-"Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation.
+"Pay & order now" carries the order and `dest=<slug>` on to Order Confirmation for Express and Gallery.
+
+Custom hides `data-pc="shipping-group"` and disables its select. The request carries the starting point and idea without a destination. The deposit counts toward the final price and is refundable if the quote is declined. The customer chooses a destination during the quote discussion. No money or message is sent by this demo.
 
 ```html
 <!-- Checkout → Page Settings → Inside <head> -->
@@ -307,11 +309,13 @@ Checkout and confirmation share `catalog.orderTotals()`. For `inside-us`, the de
 ```
 
 
-### Order Confirmation: the placed order
+### Order Confirmation: orders and requests
 
 Reads the same parameters Checkout passes (`from`, the selection, `idea`, `dest`) and recalculates the amount
 from the CMS — the URL never carries a price. A custom order with no starting point shows the clear case,
 *Custom design* and the start of the idea, with *Deposit paid*. Order number is derived from the order, so a reload keeps it.
+Custom requests show review, quote and approval steps instead of dispatch and transit times. Regular orders describe tracking via WhatsApp only.
+
 Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as on Checkout.
 
 ```html

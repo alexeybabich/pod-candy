@@ -51,7 +51,6 @@
       linePrice: pc('line-price'),
       shipLabel: pc('ship-label'),
       shipPrice: pc('ship-price'),
-      taxRow: pc('tax-row'),
       tax: pc('tax'),
       total: pc('total'),
       pay: pc('pay'),
@@ -135,8 +134,8 @@
         item.customLink += (item.customLink.indexOf('?') < 0 ? '?' : '&') + 'idea=' + encodeURIComponent(idea);
         order.set('idea', idea);
       }
-      item.label = 'Custom design deposit';
-      item.link = ['Change', item.customLink];
+      item.label = 'Deposit for custom paint';
+      item.link = ['Edit request', item.customLink];
       item.crumb = ['Custom', item.customLink];
     }
     order.set('from', custom ? 'custom' : order.get('base'));
@@ -151,9 +150,23 @@
     setText(ui.lineLabel, item.label);
     setText(ui.linePrice, cat.money(custom ? deposit : item.price, true));
     if (custom) {
-      setText(ui.shipLabel, 'Shipping & taxes');
-      setText(ui.shipPrice, 'With final price');
-      if (ui.taxRow) ui.taxRow.style.display = 'none';
+      // No delivery choice or carrier estimate until the design is quoted.
+      var group = pc('shipping-group') || (ui.select && ui.select.closest('.order_group'));
+      if (group) group.style.display = 'none';
+      if (ui.select) ui.select.disabled = true;
+      setText(pc('checkout-crumb'), 'Deposit');
+      setText(pc('checkout-title'), 'Send your request');
+      setText(ui.shipLabel, 'Final price');
+      setText(ui.shipPrice, 'After review');
+      setText(pc('tax-label'), 'Shipping & taxes');
+      setText(ui.tax, 'With final price');
+      setText(pc('due-label'), 'Due now');
+      setLinkText(ui.pay, 'Pay deposit & send request');
+      setText(pc('order-note'), 'Your deposit reserves a slot and counts toward the final price. If you decline the quote, we’ll refund it.');
+      setText(pc('shipping-note'), 'We’ll review your idea on WhatsApp. Choose delivery when we discuss the quote. Shipping and taxes will be included in the final price.');
+      setText(pc('tax-note'), 'Demo only. No payment is taken or request sent.');
+      var rates = pc('rates-note');
+      if (rates) rates.style.display = 'none';
     }
 
     // Totals follow the shipping destination.
@@ -161,22 +174,22 @@
     payBase = payBase.split('?')[0];
 
     function update() {
+      if (custom) {
+        setText(ui.total, cat.money(deposit, true));
+        if (ui.pay) ui.pay.setAttribute('href', payBase + '?' + order.toString());
+        return;
+      }
       var opt = ui.select && ui.select.selectedIndex >= 0 ? ui.select.options[ui.select.selectedIndex] : null;
       var d = (ui.select && cat.dest(ui.select.value)) || (opt && cat.dest(opt.text)) ||
         cat.dests['inside-us'] || cat.dest(Object.keys(cat.dests)[0]);
-      var total;
 
-      if (custom) {
-        total = deposit;
-      } else {
-        var totals = cat.orderTotals(item.price, d, taxRate);
-        total = totals.total;
-        if (d) setText(ui.shipLabel, 'Shipping · ' + d.name);
-        setText(ui.shipPrice, cat.money(totals.shipping, true));
-        setText(ui.tax, cat.money(totals.tax, true));
-      }
+      var totals = cat.orderTotals(item.price, d, taxRate);
+      var total = totals.total;
+      if (d) setText(ui.shipLabel, 'Shipping · ' + d.name);
+      setText(ui.shipPrice, cat.money(totals.shipping, true));
+      setText(ui.tax, cat.money(totals.tax, true));
       if (d) {
-        var notice = !custom && d.slug === 'outside-us'
+        var notice = d.slug === 'outside-us'
           ? ' Local taxes and import duties may apply on delivery.' : '';
         setText(ui.destText, d.text + notice);
       }
@@ -186,13 +199,13 @@
       if (ui.pay) ui.pay.setAttribute('href', payBase + '?' + order.toString());
     }
 
-    if (ui.select && cat.destList.length) {
+    if (!custom && ui.select && cat.destList.length) {
       ui.select.innerHTML = '';
       cat.destList.forEach(function (d) { ui.select.add(new Option(d.name, d.slug)); });
       var wanted = cat.dest(params.get('dest'));
       if (wanted) ui.select.value = wanted.slug;
     }
-    if (ui.select) ui.select.addEventListener('change', update);
+    if (!custom && ui.select) ui.select.addEventListener('change', update);
     update();
     // Texts are in place: drop the text skeletons (pictures pulse until they load).
     done();

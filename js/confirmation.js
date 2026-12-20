@@ -6,7 +6,7 @@
  * Shows the order passed from Checkout ("Pay & order now"):
  *   ?from=express&model=…&color=…&finish=…&dest=…
  *   ?from=look&look=…&dest=…
- *   ?from=custom&base=express|look|blank&…&idea=…&dest=…   (only the deposit was paid;
+ *   ?from=custom&base=express|look|blank&…&idea=…   (only the deposit was paid;
  *                                                     "blank" shows the clear case and the
  *                                                     start of the idea)
  * Prices are recalculated from the CMS the same way Checkout does, so the URL
@@ -48,7 +48,7 @@
     var summary = pc('summary');
     var deposit = Number(summary && summary.getAttribute('data-pc-deposit')) || 0;
     var taxRate = (Number(summary && summary.getAttribute('data-pc-tax')) || 0);
-    var dest = cat.dest(params.get('dest')) || cat.dests['inside-us'] || cat.destList[0] || null;
+    var dest = custom ? null : cat.dest(params.get('dest')) || cat.dests['inside-us'] || cat.destList[0] || null;
 
     var name, spec, price;
     if (sel) {
@@ -82,7 +82,7 @@
     // A stable order number for the same order, so a reload doesn't change it.
     var key = location.search, hash = 0;
     for (var i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-    setText('order-no', 'Order #PC-' + (10000 + hash % 90000));
+    setText('order-no', (custom ? 'Request #PC-' : 'Order #PC-') + (10000 + hash % 90000));
 
     setText('item-name', name);
     setText('item-spec', spec);
@@ -91,7 +91,24 @@
       var arrives = /arrives in ([^·]+)/i.exec(dest.text);
       if (arrives) setText('delivery', arrives[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }));
     }
-    if (custom) setText('dispatch', 'After your design is approved');
+    if (custom) {
+      setText('status', "Request received");
+      setText('confirmation-title', "Thank you.\nLet’s talk design.");
+      setText('confirmation-intro', "We’ll review your idea and contact you on WhatsApp before any work begins.");
+      setText('step-one', "Review");
+      setText('step-one-text', "We’ll go over your idea together on WhatsApp and agree on the details.");
+      setText('step-two', "Quote");
+      setText('step-two-text', "Choose your delivery destination when we discuss the quote. We’ll confirm the full price, including shipping and taxes, before you decide.");
+      setText('step-three', "Your decision");
+      setText('step-three-text', "Approve the quote and your deposit goes toward the total. If you decline, we’ll refund the deposit.");
+      setText('dispatch-label', "Design review");
+      setText('delivery-label', "Final price");
+      setText('ship-to-label', "Shipping & taxes");
+      setText('help', "Questions about your request? Write to us on WhatsApp — +1 310 555 0194, 9 am–6 pm, Monday to Friday.");
+      setText('dispatch', 'Via WhatsApp');
+      setText('delivery', 'After review');
+      setText('ship-to', 'With final price');
+    }
     setText('total-label', custom ? 'Deposit paid' : 'Paid');
     setText('total', cat.money(total, true));
     // Texts are in place: drop the text skeletons (pictures pulse until they load).
