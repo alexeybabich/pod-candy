@@ -79,6 +79,8 @@ the Gallery filter chips (List Filter, see below) and Previous / Next on look pa
 
 ### Loading skeletons (site-wide)
 
+On Checkout, `dest-text` uses a text skeleton to hide the default 24-hour estimate while the selected look loads. Order Confirmation masks `dispatch-label` and `delivery-label` along with their values. Test a fresh Copper fade checkout on a slow connection for any visible Petrol defaults or incorrect timing.
+
 Wherever a script fills something in, the element carries `data-pc-skeleton` (`box` for pictures, `text` for
 texts and amounts). While the page waits for its script (`html.pc-wait`) or a picture is loading
 (`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
