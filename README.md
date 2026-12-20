@@ -134,6 +134,12 @@ The preview stays hidden until every layer of the selected configuration has loa
 LED appear together). While a configuration loads, the controls and the Order / Customize buttons are dimmed
 and locked (`pc-loading`); the dimming starts after 150 ms, so cached switches don't flicker.
 
+### Express palette and order column
+
+The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
+
+On desktop, `.express_summary-column` has a 14rem minimum. Order Now fills the available width up to 15rem. The swatches and preview retain their 233 px and 439 px minima.
+
 ### Express on phones: sticky, cropping preview
 
 On phones (Webflow "tiny", up to 479 px) the preview sticks to the top while the controls scroll under it. The
