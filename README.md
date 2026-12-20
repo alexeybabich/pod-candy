@@ -183,6 +183,10 @@ looks** (component `og-look`, exported as JPG into the item's OG Image field).
 The Coming soon placeholders that once filled the grid were deleted. The **Demo Placeholder** switch stays in
 the collection, unused, in case a placeholder card is needed again.
 
+### Gallery pagination
+
+In Webflow, `Sizes → Gallery/page-link-size` controls both dimensions of `.gallery_page-link`. The [Gallery list](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2516-7500) keeps six controls centered in one row with 8 px gaps. At the default root font size, each control is 40 px at 320–374 px and 48 px from 375 px. The compact row takes 280 px, leaving 20 px on either side at 320 px. This rule does not apply to individual Look pages.
+
 ### Gallery filters (Finsweet List Filter)
 
 The chips above the Gallery grid (All, Standard, Metallic, Candy, Custom) are a native Webflow form with radio
@@ -254,6 +258,10 @@ nowhere to send customer photos, and Webflow's file upload field needs a paid si
 disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzone.is-disabled` (opacity 0.5,
 `cursor: not-allowed`, `aria-disabled="true"`, title "Uploads are off in this demo"). Phones show three tiles
 (`.custom_drop-tile.is-extra` hides the last two below 768 px), as in the mobile prototype.
+
+### Checkout layout
+
+The [desktop frame](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=359-3494) shows the Webflow proportions at a 1280 px container width. `.order_main` uses 55.7% and `.order_summary` uses 31.6%. The parent distributes remaining space between them with a 3rem minimum gap. At tablet and below, the form fills the container and the summary aligns left with a 32rem maximum width.
 
 ### Checkout: what is being ordered
 
