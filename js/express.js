@@ -362,6 +362,26 @@
       render();
     });
     el.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 :
+        e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (step) {
+        e.preventDefault();
+        if (busy) return;
+        var group = el.closest('[role="radiogroup"]');
+        if (!group) return;
+        var options = $$('[data-pc="swatch"]', group).filter(function (node) {
+          return node.getClientRects().length && colors[attr(node, 'color')];
+        });
+        var index = options.indexOf(el);
+        if (index < 0 || options.length < 2) return;
+        var next = options[(index + step + options.length) % options.length];
+        state.color = attr(next, 'color');
+        render();
+        next.focus({ preventScroll: true });
+        next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        return;
+      }
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (busy) return;
