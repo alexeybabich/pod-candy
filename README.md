@@ -168,6 +168,8 @@ setup, and was accepted.
 
 ### Gallery content
 
+Gallery cards keep 8 px from the image to the caption and 4 px from the title to the details.
+
 The Gallery holds 42 looks, all AirPods 2, sorted by **Gallery Order** and shown 12 per page (Finsweet List
 Load), so the fourth page is shorter by design.
 
@@ -262,6 +264,8 @@ disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzon
 (`.custom_drop-tile.is-extra` hides the last two below 768 px), as in the mobile prototype.
 
 ### Checkout layout
+
+Adjacent form fields use a 12 px column gap. Stacked rows use a 16 px vertical gap.
 
 In Figma, `Checkout/form-gap` matches the 3.5rem (56 px) gap on `.order_main` between the heading and form groups. When stacked, the summary follows the form after 4rem (64 px), including on phones.
 
@@ -420,6 +424,8 @@ was tried and rolled back: the original render reads better.)
 - Radius/medium is 6px (0.375rem), the one radius off the 4px grid. Kept on purpose.
 
 ### Section spacing
+
+In Craft, keep 24 px between the step number and the heading. The heading and description share a `craft_step-content` wrapper with a 16 px gap. Leave 32 px between steps.
 
 On Express, keep 3rem below the configurator at all breakpoints. Good to know adds the responsive small section padding, giving a combined gap of 96 / 88 / 80 px on desktop / tablet / mobile. In Figma, `express_layout` uses `Spacing/large` for the fixed part.
 
