@@ -124,6 +124,8 @@ It must be inline in `<head>` so it applies before the first paint. A wrong comb
 
 ```html
 <!-- Express → Page Settings → Inside <head> -->
+<link rel="preload" as="script" href="https://pod-candy.webflow.io/code/js/loader.js">
+<link rel="preload" as="script" href="https://pod-candy.webflow.io/code/js/express.js">
 <style>
   .pc-loading :is([data-pc="swatch"], [data-pc="paint-tab"], [data-pc="model"], [data-pc="finish"], [data-pc="order"], [data-pc="customize"]) {
     pointer-events: none; opacity: .5; transition: opacity .2s ease .15s;
@@ -131,6 +133,8 @@ It must be inline in `<head>` so it applies before the first paint. A wrong comb
 </style>
 <script>document.documentElement.classList.add('pc-wait', 'pc-loading');</script>
 ```
+
+The two preload hints let the browser fetch the loader and configurator in parallel while parsing Express. Only the deferred footer loader starts the configurator. Keep the URLs identical to the production requests. In local development, the production express.js preload can go unused.
 
 The preview stays hidden until every layer of the selected configuration has loaded (fill, shading, inside,
 LED appear together). While a configuration loads, the controls and the Order / Customize buttons are dimmed
