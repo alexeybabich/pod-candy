@@ -164,9 +164,9 @@
       setLinkText(ui.pay, 'Pay deposit & send request');
       setText(pc('order-note'), 'Your deposit reserves a slot and counts toward the final price. If you decline the quote, we’ll refund it.');
       setText(pc('shipping-note'), 'We’ll review your idea on WhatsApp. Choose delivery when we discuss the quote. Shipping and taxes will be included in the final price.');
-      setText(pc('tax-note'), 'Demo only. No payment is taken or request sent.');
-      var rates = pc('rates-note');
-      if (rates) rates.style.display = 'none';
+      setText(pc('demo-notice'), 'This is a portfolio demo. No payment will be taken and no request will be sent.');
+      var taxNote = pc('tax-note');
+      if (taxNote) taxNote.style.display = 'none';
     }
 
     // Totals follow the shipping destination.
