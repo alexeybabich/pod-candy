@@ -407,10 +407,11 @@ behaves like one. The whole row (`.craft_play`: play button, title and running t
 
 ### Home hero photo
 
-The site shows the whole 1536×864 hero render and crops it with CSS (`.hero_visual-image`); `.hero_reflection`
-mirrors the same image below a fixed line at 93.04% of the visual's height. A replacement photo must keep the
-case in the same spot with its base exactly on that line, or two reflections overlap. (An AirPods 2 version
-was tried and rolled back: the original render reads better.)
+Home uses one 1672 × 941 Petrol PNG for the closed case and its mirrored reflection. The case has a recessed lid notch and a green status light. The [Figma desktop](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=288-1622) places the case to the right. Tablet and phone center it.
+
+Webflow crops `.hero_visual-image` at 164.58766% width and −2.72157% top. Left is −53.0862% on desktop and −67.8298% from tablet down. Keep the case base aligned with `.hero_reflection` at 93.04% of the visual height. The black backing hides the reflection baked into the PNG. The fade extends past the clipped edge and reaches solid black before it, preventing a hairline at fractional scales.
+
+The Open Graph image and Custom thumbnails are separate assets. Updating Home does not update those exports.
 
 ### Units
 
