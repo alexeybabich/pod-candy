@@ -468,7 +468,7 @@
     ].join('\n');
     document.head.appendChild(style);
 
-    $('.express_palette').forEach(function (box) {
+    $$('.express_palette').forEach(function (box) {
       var tabs = box.closest('.w-tabs');
       var grid = $('.express_swatches', box) || $('.w-dyn-items', box);
       if (!tabs || !grid) return;
