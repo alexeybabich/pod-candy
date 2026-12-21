@@ -18,6 +18,21 @@ https://pod-candy.webflow.io/code/js/express.js
 
 Deploying code doesn't require republishing the Webflow site, and publishing the site doesn't redeploy the code.
 
+### Performance with external scripts
+
+PageSpeed Insights lab results on 21 December 2026, with the published Webflow Cloud setup. Each value is the median of three runs per device profile on the page URL without query parameters.
+
+| Page | Mobile Performance | Mobile LCP | Desktop Performance | Desktop LCP |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 99 | 2.2 s | 100 | 0.7 s |
+| Express | 95 | 3.0 s | 100 | 0.8 s |
+| Gallery | 93 | 2.6 s | 100 | 0.7 s |
+| Checkout | 98 | 2.0 s | 100 | 0.6 s |
+
+On Express, preloading `loader.js` and `express.js` let the browser fetch both in parallel. The mobile median rose from 89 to 95 and LCP fell from 3.8 s to 3.0 s. These are lab measurements. Field data was unavailable.
+
+Keeping scripts separate lets us deploy changes independently and test locally. A future experiment could compare the current sequential loader on Checkout with parallel downloads of `catalog.js` and `checkout.js`, preserving execution order. Inlining a small critical snippet could also remove a request, but adds HTML bytes and prevents independent caching of that snippet. We haven't measured either alternative. Compare cold and repeat loads before changing delivery.
+
 ## Structure
 
 ```
