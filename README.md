@@ -394,7 +394,9 @@ Express reads everything from the CMS, so most additions need no code and no Des
 
 ### New color — CMS only
 1. **Colors** → new item: *Name*, *Slug*, *Swatch Color*, *Paint Type*, *Swatch Order*.
-2. Publish. The swatch appears in its paint tab, sorted by *Swatch Order*.
+2. Set *Express Gloss URL* and *Express Matte URL* to `/express?color=<slug>&finish=gloss` and `/express?color=<slug>&finish=matte`.
+3. Fill *ARIA Label Gloss* and *ARIA Label Matte* with the color name, paint type and finish, e.g. “Ruby — Metallic Gloss” and “Ruby — Metallic Matte”. Update both labels when renaming the color or changing its paint type.
+4. Publish. Check the swatch order in Express and the two links in Home → Lineup. Each of the six link templates binds its `aria-label` to the matching finish field in Colors. The images are decorative.
 
 ### New model — CMS only
 1. **Models** → new item: *Name*, *Slug*, *Base Price USD*, *Inside Render*, *LED Render*.
