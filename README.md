@@ -459,7 +459,13 @@ The case and reflection share the same image URL. Both `.hero_visual-image` elem
 
 Webflow crops `.hero_visual-image` at 164.58766% width and −2.72157% top. Left is −53.0862% on desktop and −67.8298% from tablet down. Keep the case base aligned with `.hero_reflection` at 93.04% of the visual height. The black backing hides the reflection baked into the image. The fade extends past the clipped edge and reaches solid black before it, preventing a hairline at fractional scales.
 
-The Open Graph image and Custom thumbnails are separate assets. Updating Home does not update those exports.
+### Open Graph artwork
+
+The 11 static pages with social previews, including the Gallery index, share [og-image](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2965-38) (1200 × 630 PNG). Use the Home Petrol photo and Newsreader Light for Pod Candy, with “Candy” in Light Italic. Keep the portfolio disclaimer visible.
+
+Each of the 42 Gallery items has a separate 1200 × 630 JPG from [og-look](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2983-5614). Use Newsreader Light for the title, Hanken Grotesk Light for the description and Medium for the caption and footer. Match the cover, caption, name and description to the CMS item. Export at 1× under 300 KB, match by slug and update only the OG Image field. The Gallery template reads this field.
+
+Changes to Home, fonts or CMS copy require fresh exports of the affected previews. Custom thumbnails are maintained separately.
 
 ### Units
 
