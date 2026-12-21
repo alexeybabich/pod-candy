@@ -434,6 +434,8 @@ Dev mode only affects your browser; visitors always get the Webflow Cloud versio
 
 ### Craft: Watch the film and photo hover
 
+Home (`.craft_film-image`) and About (`.about_image`) share `pod-candy-craft-poster.avif` (1792 × 768, 24 KB). Keep **Disable responsiveness** checked on these two Webflow images. Smaller variants looked soft when cropped to fill the tall mobile frames. The layout stays responsive. About uses `object-position: 65% 50%` on tablet and below.
+
 *Watch the film* in The Craft uses a single Link Block (`.craft_play`) for the button, title and runtime.
 It temporarily points to `/film` (404) until the video is ready. The planned player will use a site-hosted
 copy of the short film. The footer YouTube icon will link to the published video on Alexey Babich’s channel.
