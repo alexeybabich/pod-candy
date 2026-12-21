@@ -478,6 +478,14 @@ The case and reflection share the same image URL. Both `.hero_visual-image` elem
 
 Webflow crops `.hero_visual-image` at 164.58766% width and −2.72157% top. Left is −53.0862% on desktop and −67.8298% from tablet down. Keep the case base aligned with `.hero_reflection` at 93.04% of the visual height. The black backing hides the reflection baked into the image. The fade extends past the clipped edge and reaches solid black before it, preventing a hairline at fractional scales.
 
+### Structured data
+
+Webflow stores JSON-LD in each page’s native Schema markup field. Home links a WebPage to the Pod Candy WebSite and credits Alexey Babich as its creator. About uses AboutPage, Gallery uses CollectionPage and Checkout uses CheckoutPage. Express, Custom, Shipping & Handling, Privacy Policy, Terms of Service and Order Confirmation use WebPage.
+
+The Gallery template describes each look as an ItemPage with a CreativeWork as its main entity. It uses the CMS name, description and slug. After publishing, check that two different looks render distinct names and URLs in valid JSON-LD with no unresolved Webflow tokens.
+
+Keep the portfolio disclaimer and omit commercial offers. When changing SEO copy or the staging domain, update the corresponding schema values in Webflow.
+
 ### Open Graph artwork
 
 The 11 static pages with social previews, including the Gallery index, share [og-image](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2965-38) (1200 × 630 PNG). Use the Home Petrol photo and Newsreader Light for Pod Candy, with “Candy” in Light Italic. Keep the portfolio disclaimer visible.
