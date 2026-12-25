@@ -518,6 +518,8 @@ Home keeps the Hero composition. Lineup and Custom size to their content. Adjace
 
 Use `padding-section-page` on the last section of Home, Express, Gallery and Checkout. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
 
+Bind fixed component gaps to the existing Layout `Spacing/*` variables rather than repeated rem literals. Craft and Express information use `Spacing/xlarge` (64 px), Craft steps use `Spacing/medium` (32 px), and legal sections use the existing spacing scale. Custom option text retains its 4 px internal gap and separate button spacing. Use `Checkout/form-gap` for `.order_main` (56 px in every mode). `Gallery/section-gap` controls `.gallery_component` row gap and `.gallery_pagination` top margin (64/48/48/40 px in Desktop / Tablet / Mobile landscape / Mobile portrait). These are shared Figma and Webflow Layout tokens; keep the existing responsive geometry, sticky behavior and filter compensation unchanged.
+
 ### Typography
 
 Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 500, 700). The Base collection controls three font roles. Use `Font Family/heading` for Display and H1–H6, `Font Family/body` for reading text and `Font Family/ui` for controls, captions and prices. The corresponding Figma roles live in Font families. Change the family in both tools and check wrapping after the fonts load.
