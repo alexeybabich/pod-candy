@@ -516,7 +516,7 @@ On Express, keep 3rem below the configurator at all breakpoints. Good to know ad
 
 Home keeps the Hero composition. Lineup and Custom size to their content. Adjacent sections each contribute one small padding, giving Craft → Lineup and Lineup → Custom gaps of 96 / 80 / 64 px on desktop / tablet / mobile at the default font size.
 
-Use `padding-section-page` on the last section of Home, Express, Gallery and Checkout. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
+Use `padding-section-page` on the last section of Home, Express, Gallery, Gallery Template and Checkout. Gallery Template uses the same wrapper and tokens as the Figma look pages, replacing the duplicate `photoset_spacing` class. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
 
 Bind fixed component gaps to the existing Layout `Spacing/*` variables rather than repeated rem literals. The Craft section uses `Spacing/xlarge` (64 px) between its main blocks, Craft steps use `Spacing/medium` (32 px), and legal sections use the existing spacing scale. Custom option text retains its 4 px internal gap and separate button spacing. Use `Checkout/form-gap` for `.order_main` (56 px in every mode). `Gallery/section-gap` controls `.gallery_component` row gap and `.gallery_pagination` top margin (64/48/48/40 px in Desktop / Tablet / Mobile landscape / Mobile portrait). These are shared Figma and Webflow Layout tokens; keep the existing responsive geometry, sticky behavior and filter compensation unchanged.
 
