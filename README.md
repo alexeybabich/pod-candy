@@ -75,19 +75,16 @@ Use the **full URL**, not `/code/...`: Webflow's Designer preview runs on a diff
 
 Use one external `loader.js` tag with `defer` in each of the six page footers listed above. The browser can finish parsing HTML while the loader downloads. The loader reads `data-pc-entry` from its own tag and loads the entries in sequence. Keep `catalog` first on Custom, Checkout and Order Confirmation. Keep the inline loading-state scripts in the head so placeholders apply before first paint.
 
-### Site-wide CSS (Navbar embed)
+### Webflow CSS architecture
 
-A few styles have no native Webflow control, so they live in an embed inside the **Navbar** component. Every page
-has the Navbar, so every page gets them, and they are visible in the Designer canvas:
+Shared CSS lives in the **Global / Styles** component, present on every page and visible in the Designer canvas. Native Webflow styling remains the first choice.
 
-- `scrollbar-gutter: stable` on `html`, so a page never shifts sideways when its scrollbar appears or when the mobile menu locks scrolling;
-- the current page underline in the nav and text selection, both in the single accent (`Accent/primary`);
-- keyboard focus ring on the Matte switch (its checkbox is invisible);
-- customizable selects (`appearance: base-select`, Chromium): dark picker, accent highlight and checkmark, a chevron that lightens on hover and flips when open. Safari and Firefox keep the native select;
-- `prefers-reduced-motion: reduce`: hovers change state without moving (the Craft photo does not zoom), loading skeletons stay still;
-- the mobile menu: a native popover, page scroll locked while it is open.
+- `global-styles_default`: unmodified Client-First baseline, including keyboard focus and the single site-wide text selection rule (with Firefox support).
+- `global-styles_custom`: project-wide rules, including stable scrollbar space, active navigation underline, popover scroll locking and animation, reduced motion for hovers and loading states, and the shared customizable select UI (`appearance: base-select`, dark picker, accent highlight and checkmark, standard picker icon states). Browsers without base-select support retain native selects.
+- **Express CSS**: a local Embed inside `section_express` contains the Matte-switch keyboard focus and model-select-specific native fallback and chevron styling.
+- **Global / Navbar**: structure, native styles and the small local script that resets and closes the mobile popover; no CSS Embed.
+- **Page head**: critical first-frame loading-state styles, when required. Other page or section-specific CSS stays in its local Embed; script-generated CSS remains with the relevant feature in GitHub / Webflow Cloud.
 
-Everything else (hovers, focus states, colors) is native: Webflow states, Interactions and variables.
 Finsweet Attributes v2 (one script, `@finsweet/attributes@2` with `fs-list`, in the page `<head>`) handles three
 things, all set up with attributes in the Designer; no code for them lives here: Gallery pagination (List Load),
 the Gallery filter chips (List Filter, see below) and Previous / Next on look pages (List Previous Next, see below).
@@ -101,7 +98,7 @@ texts and amounts). While the page waits for its script (`html.pc-wait`) or a pi
 (`.pc-busy` on the box) these elements turn into softly pulsing placeholders. `data-pc-lock` makes a button
 inactive while waiting. `stage` (the Express preview) shows a centered square instead of filling the whole
 cell. On Express the preview also breathes while a new color loads (`pc-loading`). A new configuration appears only once all its layers have loaded **and decoded** (`img.decode()`): phones, Safari above all, decode AVIF after the load event, and without the wait the bare fill color would flash for a few frames. The pulse is an opacity
-fade with no movement. With `prefers-reduced-motion: reduce` the Navbar embed switches the pulse and the
+fade with no movement. With `prefers-reduced-motion: reduce` Global / Styles switches the pulse and the
 breathing off (the placeholders stay, still and dimmed), together with the hover lifts and arrow glides.
 
 ```html
@@ -464,7 +461,7 @@ Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsA
     just turns the zoom around smoothly. With IX3 tweens the hover-in and hover-out timelines fought each other
     and replayed from stored start values, which showed as jumps and skipped frames. The motion itself is set in
     the Style panel and Interactions.
-  - **Reduced motion:** a CSS transition does not see IX3's reduced-motion setting, so the Navbar embed's
+  - **Reduced motion:** a CSS transition does not see IX3's reduced-motion setting, so the Global / Styles custom Embed's
     `prefers-reduced-motion: reduce` block also holds `.craft_film-image, .craft_film-image.is-push-in
     { transform: none; transition: none; }`. With that setting the photo simply stays still.
   - **Smooth rendering:** the photo has `will-change: transform` (its own GPU layer, so a large image is not
@@ -538,7 +535,7 @@ Use `.text-style-eyebrow` for section labels and look-pager labels: Hanken Grote
 
 - **One file per page or feature.** Code loads only on the page that needs it.
 - **Scripts locate project elements through `data-pc="…"` attributes, not Client‑First styling classes.** Express uses `controls`, `preview-crop`, `preview-render`, `preview-fade`, and the three `palette` / `palette-grid` pairs for sticky preview, native scrolling, scrollbar rails and radio groups. Checkout uses `shipping-group` for the delivery block. Keep these hooks on the corresponding elements; publish Webflow markup before deploying script changes that require new hooks. Native Webflow classes (e.g. `.w-tabs`, `.w-checkbox-input`, `w--current`), explicit state classes (`is-selected`, `is-on`, `is-visible`, `pc-*`, `has-rail`), and dynamically created scrollbar styling classes remain intentional contracts, not general DOM lookup hooks. Rename those only with the corresponding integration or CSS update.
-- **CSS that must be visible in the Webflow Designer canvas** lives in the Navbar embed instead (see *Site-wide CSS* above).
+- **CSS that must be visible in the Webflow Designer canvas** lives in the Global / Styles or closest relevant local Embed (see *Webflow CSS architecture* above).
 - Plain CSS and JavaScript, no build step.
 
 ## License
