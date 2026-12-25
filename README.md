@@ -265,6 +265,7 @@ To add a look to a filter, fill in its Filter Tags.
   *Current Look*. Finsweet matches the current look by comparing these hrefs with the page URL. The same setting
   written through the Webflow API publishes as `href="#"` on the template page (it works on static pages), and
   then Finsweet always falls back to the first and last looks.
+- **Accessible names:** bind `aria-label` on each of the three `.look-pager_link` templates (including the hidden source) to the Look name. Finsweet copies the populated links. Published-site inspection confirmed a meaningful computed accessible name, link role, focusability and the correct destination. Webflow Designer still flags three non-descriptive-link warnings; these are marked ignored following the published-site check.
 - **Hover:** IX3 "Pager previous hover" / "Pager next hover" glide the arrow 6 px outward, the site's arrow-link
   rule; reduced motion skips it.
 
@@ -523,7 +524,11 @@ Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 50
 
 Use Newsreader Light Italic (300) for “by hand.”, “lacquer.”, “One day.” and “more personal?” on [Home](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=91-486). On [About](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=106-927), emphasize “steady hands.” and “matters.” only. Keep “Ready when you are.” upright. In the shared Footer, italicize “first.” in “New colors, first.” on every page. Apply the style to the text range in each Figma Footer master (desktop, tablet and mobile). In Webflow, these accents use `span.text-style-italic` and inherit family, weight, size and spacing from the heading. When changing the heading family, include a genuine 300 italic face.
 
-Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy and `.heading-style-h4.is-pager` for look navigation. The Home hero keeps its responsive size override. See [Text styles in Figma](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2026-2) for the type scale.
+Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy. The Home hero keeps its responsive size override.
+
+Price, Amount and Pager sizes are independent of H2–H4. In Figma, use `UI size/price`, `UI size/amount` and `UI size/pager` with the corresponding text styles. In Webflow, use `Price/font-size` (56/48/40/36 px), `Amount/font-size` (40/36/32/28 px) and `Pager/font-size` (28/24/24/22 px) in Typography. Price is used by `.text-style-price` and `.photoset_price`; Amount by `.order-summary_amount`; Pager by `.text-style-pager` (all three look-pager link templates). Values are in Desktop / Tablet / Mobile landscape / Mobile portrait order; changing a heading no longer changes these UI sizes.
+
+Use `.text-style-eyebrow` for section labels and look-pager labels: Hanken Grotesk UI, 12 px, Medium 500, 175% line-height, 14% letter-spacing, uppercase. `.is-hero` retains the 1.5rem bottom margin; `.is-flush` retains zero top and bottom margins in Express. Figma has the corresponding `Typography/text-style-eyebrow` style. See [Text styles in Figma](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2026-2) for the type scale.
 
 ## Conventions
 
