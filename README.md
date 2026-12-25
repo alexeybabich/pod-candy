@@ -214,7 +214,7 @@ the collection, unused, in case a placeholder card is needed again.
 
 `visible-count-from` and `visible-count-to` show the page range. Use `fs-list-element="results-count"` for the filtered total, including after reset.
 
-In Webflow, `Sizes → Gallery/page-link-size` controls both dimensions of `.gallery_page-link`. The [Gallery list](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2516-7500) keeps six controls centered in one row with 8 px gaps. At the default root font size, each control is 40 px at 320–374 px and 48 px from 375 px. The compact row takes 280 px, leaving 20 px on either side at 320 px. This rule does not apply to individual Look pages.
+In Webflow, `Sizes → Gallery/page-link-size` defines the preferred square size of `.gallery_page-link`. At the default 16 px root, controls are 40 px at 320–374 px and 48 px from 375 px when space allows. The [Gallery list](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2516-7500) keeps six controls centered in one row. On Mobile Landscape and below, `.gallery_component` is an inline-size query container; `.gallery_pagination` and `.gallery_page-links` share an adaptive column gap (0.25–0.5rem), then `.gallery_page-link` reduces its square size if necessary to fit all six controls and five gaps inside the content width. See the [Figma responsive specification](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3314-5607) for 320/375 px at 16/18/20 px root sizes. No JavaScript is required. This rule does not apply to individual Look pages.
 
 ### Gallery cover priority
 
@@ -315,7 +315,7 @@ disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzon
 
 ### Checkout layout
 
-Adjacent form fields use a 12 px column gap. Stacked rows use a 16 px vertical gap.
+Adjacent form fields use a 12 px column gap. Stacked rows use a 16 px vertical gap. On Mobile Portrait (≤479 px), `.order_row.is-card` uses two equal columns and `.order_field.is-card-number` spans both; Card number sits above Valid by and CVV. This matches the existing Figma mobile Checkout layouts. Larger breakpoints retain the three-column payment row.
 
 In Figma, `Checkout/form-gap` matches the 3.5rem (56 px) gap on `.order_main` between the heading and form groups. When stacked, the summary follows the form after 4rem (64 px), including on phones.
 
