@@ -151,7 +151,7 @@
     setText(ui.linePrice, cat.money(custom ? deposit : item.price, true));
     if (custom) {
       // No delivery choice or carrier estimate until the design is quoted.
-      var group = pc('shipping-group') || (ui.select && ui.select.closest('.order_group'));
+      var group = pc('shipping-group');
       if (group) group.style.display = 'none';
       if (ui.select) ui.select.disabled = true;
       setText(pc('checkout-crumb'), 'Deposit');
