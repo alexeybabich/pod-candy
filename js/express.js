@@ -345,7 +345,7 @@
     });
   }
 
-  $('[data-pc="palette-grid"]').forEach(function (list) {
+  $$('[data-pc="palette-grid"]').forEach(function (list) {
     if (pc('swatch', list)) {
       list.setAttribute('role', 'radiogroup');
       list.setAttribute('aria-label', 'Color');
@@ -488,7 +488,7 @@
     ].join('\n');
     document.head.appendChild(style);
 
-    $('[data-pc="palette"]').forEach(function (box) {
+    $$('[data-pc="palette"]').forEach(function (box) {
       var tabs = box.closest('.w-tabs');
       var grid = pc('palette-grid', box);
       if (!tabs || !grid) return;
