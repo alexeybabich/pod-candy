@@ -537,7 +537,7 @@ Use `.text-style-eyebrow` for section labels and look-pager labels: Hanken Grote
 ## Conventions
 
 - **One file per page or feature.** Code loads only on the page that needs it.
-- **Scripts find elements by `data-pc="…"` attributes, not by classes.** Client‑First classes can be renamed in Webflow without breaking scripts.
+- **Scripts locate project elements through `data-pc="…"` attributes, not Client‑First styling classes.** Express uses `controls`, `preview-crop`, `preview-render`, `preview-fade`, and the three `palette` / `palette-grid` pairs for sticky preview, native scrolling, scrollbar rails and radio groups. Checkout uses `shipping-group` for the delivery block. Keep these hooks on the corresponding elements; publish Webflow markup before deploying script changes that require new hooks. Native Webflow classes (e.g. `.w-tabs`, `.w-checkbox-input`, `w--current`), explicit state classes (`is-selected`, `is-on`, `is-visible`, `pc-*`, `has-rail`), and dynamically created scrollbar styling classes remain intentional contracts, not general DOM lookup hooks. Rename those only with the corresponding integration or CSS update.
 - **CSS that must be visible in the Webflow Designer canvas** lives in the Navbar embed instead (see *Site-wide CSS* above).
 - Plain CSS and JavaScript, no build step.
 
