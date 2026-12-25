@@ -345,7 +345,7 @@
     });
   }
 
-  $$('.w-dyn-items').forEach(function (list) {
+  $('[data-pc="palette-grid"]').forEach(function (list) {
     if (pc('swatch', list)) {
       list.setAttribute('role', 'radiogroup');
       list.setAttribute('aria-label', 'Color');
@@ -433,10 +433,10 @@
   // are read on every frame, so late fonts or pictures can't throw it off.
   // Transforms and opacity only: no layout work while scrolling.
   (function () {
-    var crop = $('.express_preview-crop', preview);
-    var shot = $('.express_render', preview);
-    var fade = $('.express_preview-fade', preview);
-    var controls = $('.express_controls');
+    var crop = pc('preview-crop', preview);
+    var shot = pc('preview-render', preview);
+    var fade = pc('preview-fade', preview);
+    var controls = pc('controls');
     if (!crop || !shot || !fade || !controls) return;
     var phone = window.matchMedia('(max-width: 479px)');
     var CUT = 82, RANGE = 120;
@@ -488,9 +488,9 @@
     ].join('\n');
     document.head.appendChild(style);
 
-    $$('.express_palette').forEach(function (box) {
+    $('[data-pc="palette"]').forEach(function (box) {
       var tabs = box.closest('.w-tabs');
-      var grid = $('.express_swatches', box) || $('.w-dyn-items', box);
+      var grid = pc('palette-grid', box);
       if (!tabs || !grid) return;
       var rail = document.createElement('div');
       var thumb = document.createElement('div');
