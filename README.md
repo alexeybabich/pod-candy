@@ -250,18 +250,18 @@ To add a look to a filter, fill in its Filter Tags.
 
 ### Look pages: Previous / Next (Finsweet List Previous Next)
 
-`photoset_pager` at the bottom of the look template links the previous and next looks, in Gallery order.
+`look-pager_component` at the bottom of the look template links the previous and next looks, in Gallery order.
 
-- **Source:** a hidden Collection List (`.photoset_pager-source`, `fs-list-element="list"`) of the Gallery,
+- **Source:** a hidden Collection List (`.look-pager_source`, `fs-list-element="list"`) of the Gallery,
   sorted by Gallery Order. Finsweet finds the current look in it and copies its neighbours into the
   `previous-item` / `next-item` slots. Each item is a link to its look page (`collectionPage`) with the name;
-  an empty `.photoset_pager-hit` stretched over the side makes the whole side clickable.
+  an empty `.look-pager_hit` stretched over the side makes the whole side clickable.
 - **Looping:** Finsweet stops at the ends, so the `previous-empty` / `next-empty` slots each hold a one-item
   Collection List: the last look (Gallery Order descending) and the first look (ascending). No custom JS.
 - **No filters needed:** every Gallery item is a real look, so the lists are unfiltered. If placeholders ever
   come back, filter all three lists by *Demo Placeholder is Off* in the Designer (the API can't set Collection
   List filters).
-- **Links must be set in the Designer:** each `.photoset_pager-link` uses Link settings → Collection page →
+- **Links must be set in the Designer:** each `.look-pager_link` uses Link settings → Collection page →
   *Current Look*. Finsweet matches the current look by comparing these hrefs with the page URL. The same setting
   written through the Webflow API publishes as `href="#"` on the template page (it works on static pages), and
   then Finsweet always falls back to the first and last looks.
@@ -523,7 +523,7 @@ Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 50
 
 Use Newsreader Light Italic (300) for “by hand.”, “lacquer.”, “One day.” and “more personal?” on [Home](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=91-486). On [About](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=106-927), emphasize “steady hands.” and “matters.” only. Keep “Ready when you are.” upright. In the shared Footer, italicize “first.” in “New colors, first.” on every page. Apply the style to the text range in each Figma Footer master (desktop, tablet and mobile). In Webflow, these accents use `span.text-style-italic` and inherit family, weight, size and spacing from the heading. When changing the heading family, include a genuine 300 italic face.
 
-Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.craft_step-text.is-ui` for regular UI copy and `.heading-style-h4.is-pager` for look navigation. The Home hero keeps its responsive size override. See [Text styles in Figma](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2026-2) for the type scale.
+Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy and `.heading-style-h4.is-pager` for look navigation. The Home hero keeps its responsive size override. See [Text styles in Figma](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2026-2) for the type scale.
 
 ## Conventions
 
