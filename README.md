@@ -115,7 +115,7 @@ Loading skeletons alone do not protect a transaction. The shared fail-closed con
 - **Ready:** the page validates the source and CMS data, calculates the correct amount and assigns each intended URL. It calls `PodCandy.flow.ready(expectedActionCount)` only after completing those updates. The helper verifies the action count and rejects absent, placeholder and cross-origin destinations, then removes the initial disabled attributes. Page-specific validation remains mandatory. `flow.lock()` disables and clears destinations again before a new dependent selection is processed.
 - **Error:** `PodCandy.flow.fail(reason)` clears destinations, disables actions, and sets `data-pc-flow="error"`. The custom global styles hide `data-pc-flow-content` and display `data-pc-flow-error` (a page-provided, accessible error message with reload/retry). The loader also invokes this path on a failed dependent script or a 60-second readiness timeout. Errors are terminal until reload; late completion cannot re-enable actions. The page-head bootstrap must also handle failure of the loader itself, before this helper is available.
 
-Only pages explicitly migrated to this contract opt in. Express is migrated in the Webflow draft and its page script. Gallery Template, Custom, Checkout and Confirmation still use the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
+Only pages explicitly migrated to this contract opt in. Express is migrated and manually accepted on staging. Gallery Template is migrated in the Webflow draft and its page script. Custom, Checkout and Confirmation still use the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
 
 ### Loading skeletons (site-wide)
 
@@ -299,6 +299,12 @@ inputs that share one `name`, wired with `fs-list-element="filters"`, `fs-list-f
 `fs-list-operator="contain"` (radios default to "equal", which would miss looks with several tags). Each card
 carries a hidden text bound to the CMS field **Filter Tags** (space-separated: Standard, Metallic, Candy, Custom).
 To add a look to a filter, fill in its Filter Tags.
+
+### Look pages: order actions
+
+Gallery Template's native `photoset_actions` holds the two guarded links with no configured destination, `data-pc-flow-action`, `aria-disabled="true"` and `tabindex="-1"`. The row has `data-pc-flow-content`; a sibling supporting-text error message has `data-pc-flow-error` and `role="alert"`. The page head uses the Express readiness bootstrap (without the `pc-wait` or `pc-loading` classes) after the existing lightbox stylesheet and Finsweet script; it handles loader failure and no-JavaScript states. The page footer retains the deferred loader.
+
+`look.js` accepts only a valid published `/looks/<slug>` route (optional trailing slash), constructs `/checkout?from=look&look=<slug>` and `/custom?from=look&look=<slug>`, then calls `flow.ready(2)`. Invalid paths, missing actions and script errors never unlock the links. Only the action row is replaced on failure; the native CMS images, lightbox and Previous / Next continue to work. Checkout and Custom must still validate the slug against their own CMS data during their individual migrations.
 
 ### Look pages: Previous / Next (Finsweet List Previous Next)
 
