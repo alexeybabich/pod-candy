@@ -18,12 +18,32 @@
  */
 (function () {
   'use strict';
+  var root = document.documentElement;
+  var guarded = root.hasAttribute('data-pc-flow');
+  var flow = window.PodCandy && window.PodCandy.flow;
+
+  function fail(reason) {
+    if (guarded) {
+      if (flow) return flow.fail(reason);
+      // A cached or unavailable loader must not unlock the static markup.
+      root.setAttribute('data-pc-flow', 'error');
+      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
+      return false;
+    }
+    // Keep the previously published markup compatible during deployment.
+    root.classList.remove('pc-wait', 'pc-loading');
+    root.classList.add('pc-ready');
+    return false;
+  }
+
+  if (guarded && (!flow || root.getAttribute('data-pc-flow') === 'error')) {
+    fail('order flow unavailable');
+    return;
+  }
   try {
     init();
   } catch (e) {
-    // A broken script must not leave the configurator hidden
-    document.documentElement.classList.remove('pc-wait', 'pc-loading');
-    document.documentElement.classList.add('pc-ready');
+    fail('express initialization failed');
     throw e;
   }
 
@@ -38,11 +58,14 @@
   var src = function (img) { return img ? img.getAttribute('src') || '' : ''; };
 
   var preview = pc('preview');
-  if (!preview) return;
+  if (!preview) { if (guarded) fail('missing preview'); return; }
+  function price(value) {
+    return guarded ? (value.trim() === '' ? NaN : Number(value)) : (Number(value) || 0);
+  }
 
   // ---- Data from the CMS ----------------------------------------------------
 
-  var models = {};
+  var models = Object.create(null);
   var modelOrder = [];
   $$('[data-pc="model-data"]').forEach(function (el) {
     var slug = attr(el, 'model');
@@ -50,24 +73,24 @@
     models[slug] = {
       slug: slug,
       name: attr(el, 'name'),
-      price: Number(attr(el, 'price')) || 0,
+      price: price(attr(el, 'price')),
       inside: src(pc('inside', el)),
       led: src(pc('led', el))
     };
     modelOrder.push(slug);
   });
 
-  var renders = {};
-  var paints = {};
-  var finishes = {};
+  var renders = Object.create(null);
+  var paints = Object.create(null);
+  var finishes = Object.create(null);
   $$('[data-pc="render-data"]').forEach(function (el) {
     var key = [attr(el, 'model'), attr(el, 'paint'), attr(el, 'finish')].join('|');
     renders[key] = src(pc('shade', el));
-    paints[attr(el, 'paint')] = { name: attr(el, 'paint-name'), price: Number(attr(el, 'paint-price')) || 0 };
-    finishes[attr(el, 'finish')] = { name: attr(el, 'finish-name'), price: Number(attr(el, 'finish-price')) || 0 };
+    paints[attr(el, 'paint')] = { name: attr(el, 'paint-name'), price: price(attr(el, 'paint-price')) };
+    finishes[attr(el, 'finish')] = { name: attr(el, 'finish-name'), price: price(attr(el, 'finish-price')) };
   });
 
-  var colors = {};
+  var colors = Object.create(null);
   $$('[data-pc="swatch"]').forEach(function (el) {
     var slug = attr(el, 'color');
     if (!slug) return;
@@ -83,8 +106,7 @@
 
   if (!modelOrder.length || !Object.keys(colors).length) {
     console.warn('[pod-candy] express: CMS data not found on the page');
-    document.documentElement.classList.remove('pc-wait', 'pc-loading');
-    document.documentElement.classList.add('pc-ready');
+    fail('CMS data not found');
     return;
   }
 
@@ -105,11 +127,13 @@
     customize: pc('customize')
   };
 
-  // Base targets of the two buttons as set in Webflow (/checkout, /custom)
-  var linkBase = {};
-  ['order', 'customize'].forEach(function (k) {
-    if (ui[k]) linkBase[k] = ui[k].getAttribute('href') || '';
-  });
+  // In the migrated markup the links have no usable static destination.
+  // These are the two approved flow routes, not URLs copied from placeholders.
+  var linkBase = { order: '/checkout', customize: '/custom' };
+  if (guarded && ['model','finish','fill','shade','inside','led','name','spec','price','order','customize'].some(function (k) { return !ui[k]; })) {
+    fail('missing configurator elements');
+    return;
+  }
 
   // Webflow may render the custom checkbox as a div next to a hidden input
   var finishLabel = ui.finish ? ui.finish.closest('label') || ui.finish.parentElement : null;
@@ -120,15 +144,25 @@
   // ---- State ----------------------------------------------------------------
 
   var params = new URLSearchParams(location.search);
+  if (guarded && ['model', 'color', 'finish'].some(function (key) {
+    var map = key === 'model' ? models : key === 'color' ? colors : finishes;
+    return params.has(key) && !map[params.get(key)];
+  })) {
+    fail('invalid selection in URL');
+    return;
+  }
   var state = {
     model: models[params.get('model')] ? params.get('model') : modelOrder[0],
-    color: colors[params.get('color')] ? params.get('color') : (colors[DEFAULTS.color] ? DEFAULTS.color : Object.keys(colors)[0]),
+    color: colors[params.get('color')] ? params.get('color') : (guarded || colors[DEFAULTS.color] ? DEFAULTS.color : Object.keys(colors)[0]),
     finish: finishes[params.get('finish')] ? params.get('finish') : DEFAULTS.finish
   };
 
   function current() {
     var model = models[state.model];
     var color = colors[state.color];
+    if (guarded && (!model || !color || !paints[color.paint] || !finishes[state.finish])) {
+      throw new Error('Invalid CMS selection');
+    }
     var paint = paints[color.paint] || { name: color.paint, price: 0 };
     var finish = finishes[state.finish] || { name: state.finish, price: 0 };
     return {
@@ -151,18 +185,26 @@
   // (class "pc-wait").
   var loaded = {};
   function preload(url, done) {
-    if (!url || loaded[url]) return done();
+    if (!url) return done(false);
+    if (loaded[url]) return done(true);
     var pre = new Image();
-    pre.onload = function () { loaded[url] = true; done(); };
-    pre.onerror = done;
+    pre.onload = function () { loaded[url] = true; done(true); };
+    pre.onerror = function () { done(false); };
     pre.src = url;
   }
 
   // Wait for a layer: the image already on the page, or a new file.
   function whenReady(img, url, done) {
     if (img && url && src(img) === url && !loaded[url]) {
-      if (img.complete && img.naturalWidth) { loaded[url] = true; return done(); }
-      var finish = function () { img.removeEventListener('load', finish); img.removeEventListener('error', finish); loaded[url] = true; done(); };
+      if (img.complete && img.naturalWidth) { loaded[url] = true; return done(true); }
+      if (guarded && img.complete && !img.naturalWidth) return done(false);
+      var finish = function (e) {
+        img.removeEventListener('load', finish);
+        img.removeEventListener('error', finish);
+        var ok = e.type === 'load';
+        if (ok || !guarded) loaded[url] = true;
+        done(ok);
+      };
       img.addEventListener('load', finish);
       img.addEventListener('error', finish);
       return;
@@ -174,12 +216,14 @@
   // after the load event, so for a few frames only the fill color would show.
   // Wait for the decode too: the picture already on the page, or a copy of the
   // new file (decoding it fills the browser's cache, so the swap paints at
-  // once). If decode() is missing or fails, carry on as before.
+  // once). Without decode(), a successful load is sufficient. A decode error
+  // cannot advance a guarded order flow.
   function whenDecoded(img, url, done) {
     var target = img && url && src(img) === url ? img : null;
     if (!target && url) { target = new Image(); target.src = url; }
-    if (!target || typeof target.decode !== 'function') return done();
-    target.decode().then(done, done);
+    if (!target) return done(false);
+    if (typeof target.decode !== 'function') return done(true);
+    target.decode().then(function () { done(true); }, function () { done(false); });
   }
 
   function setImage(img, url) {
@@ -249,8 +293,20 @@
   var token = 0;
   var first = true;
   function render() {
-    var c = current();
+    if (guarded && !flow.lock()) return;
     var mine = ++token;
+    var c;
+    try {
+      c = current();
+      if (guarded && (!c.model.name || !c.color.name || !c.color.hex || !c.paint.name || !c.finish.name ||
+          ![c.model.price, c.paint.price, c.finish.price, c.total].every(function (n) { return Number.isFinite(n) && n >= 0; }) ||
+          c.model.price <= 0 || !c.shade || !c.model.inside || !c.model.led)) {
+        return fail('incomplete CMS configuration');
+      }
+    } catch (e) {
+      fail('invalid CMS configuration');
+      return;
+    }
     var keep = first && state.model === modelOrder[0] &&
       state.color === DEFAULTS.color && state.finish === DEFAULTS.finish;
     first = false;
@@ -263,11 +319,18 @@
     markSelection();
     setBusy(true);
     var pending = 3;
-    var one = function () {
-      if (--pending === 0 && mine === token) commit(c);
+    var one = function (ok) {
+      if (mine !== token || (guarded && root.getAttribute('data-pc-flow') !== 'loading')) return;
+      if (guarded && !ok) return fail('configuration image failed to load or decode');
+      if (--pending === 0) {
+        try { commit(c); } catch (e) { fail('configuration update failed'); throw e; }
+      }
     };
     [[ui.shade, c.shade], [ui.inside, c.model.inside], [ui.led, c.model.led]].forEach(function (layer) {
-      whenReady(layer[0], layer[1], function () { whenDecoded(layer[0], layer[1], one); });
+      whenReady(layer[0], layer[1], function (ok) {
+        if (guarded && !ok) return one(false);
+        whenDecoded(layer[0], layer[1], one);
+      });
     });
   }
 
@@ -298,19 +361,19 @@
     if (ui.price) ui.price.textContent = money(c.total);
     // The price in the markup is a placeholder (the CMS holds only its parts):
     // the <head> snippet keeps it hidden until the real total is in place.
-    document.documentElement.classList.add('pc-ready');
     if (ui.order) ui.order.setAttribute('href', withSelection(linkBase.order));
     if (ui.customize) ui.customize.setAttribute('href', withSelection(linkBase.customize));
     preview.setAttribute('aria-label',
       c.model.name + ' in ' + c.paint.name + ' ' + c.color.name + ', ' + c.finish.name + ' finish');
-    setBusy(false);
-    reveal();
-
     var next = new URLSearchParams(location.search);
     next.set('model', state.model);
     next.set('color', state.color);
     next.set('finish', state.finish);
     history.replaceState(null, '', location.pathname + '?' + next.toString() + location.hash);
+    if (guarded && !flow.ready(2)) return;
+    root.classList.add('pc-ready');
+    setBusy(false);
+    reveal();
 
     document.dispatchEvent(new CustomEvent('pc:express-change', {
       detail: {
