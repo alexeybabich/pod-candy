@@ -115,7 +115,7 @@ Loading skeletons alone do not protect a transaction. The shared fail-closed con
 - **Ready:** the page validates the source and CMS data, calculates the correct amount and assigns each intended URL. It calls `PodCandy.flow.ready(expectedActionCount)` only after completing those updates. The helper verifies the action count and rejects absent, placeholder and cross-origin destinations, then removes the initial disabled attributes. Page-specific validation remains mandatory. `flow.lock()` disables and clears destinations again before a new dependent selection is processed.
 - **Error:** `PodCandy.flow.fail(reason)` clears destinations, disables actions, and sets `data-pc-flow="error"`. The custom global styles hide `data-pc-flow-content` and display `data-pc-flow-error` (a page-provided, accessible error message with reload/retry). The loader also invokes this path on a failed dependent script or a 60-second readiness timeout. Errors are terminal until reload; late completion cannot re-enable actions. The page-head bootstrap must also handle failure of the loader itself, before this helper is available.
 
-Only pages explicitly migrated to this contract opt in. Express is migrated and manually accepted on staging. Gallery Template is migrated and manually accepted on staging. Custom is migrated in the Webflow draft and its page script. Checkout and Confirmation still use the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
+Only pages explicitly migrated to this contract opt in. Express is migrated and manually accepted on staging. Gallery Template is migrated and manually accepted on staging. Custom is migrated and manually accepted on staging. Checkout is migrated in the Webflow draft and its page script. Confirmation still uses the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
 
 ### Loading skeletons (site-wide)
 
@@ -407,9 +407,9 @@ The [desktop frame](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Cand
 
 `/checkout?from=express&model=…&color=…&finish=…`, `?from=look&look=<slug>` or
 `?from=custom&base=express|look|blank&…&idea=…` (custom: only the deposit is due now). Without a valid
-source it shows the default Petrol case.
+source it shows an error; there is no default order in the migrated Checkout.
 
-**Custom with no starting point (`base=blank`, or no base at all) shows a clear case:** the same AirPods 2
+**Custom with an explicitly blank starting point (`base=blank`) shows a clear case:** the same AirPods 2
 render layers as Paint Express with a transparent fill, so the layout does not change and the case reads as
 unpainted, smoked glass. The title is *Custom design*, the line under it is the start of the visitor's idea in
 quotes (about 40 characters, cut at a word, so it stays within two lines like the other specs), or *Clear case · Details to follow* when they wrote nothing.
@@ -423,16 +423,53 @@ Checkout and confirmation share `catalog.orderTotals()`. For `inside-us`, the de
 
 Custom hides `data-pc="shipping-group"` and disables its select. The request carries the starting point and idea without a destination. The deposit counts toward the final price and is refundable if the quote is declined. The customer chooses a destination during the quote discussion. No money or message is sent by this demo.
 
+**Fail-closed Checkout.** The native Pay, Change/Edit request and breadcrumb links are configured with no static destination and start with `data-pc-flow-action`, `aria-disabled="true"` and `tabindex="-1"`. The order component has `data-pc-flow-content`; its native sibling error message has `data-pc-flow-error` and `role="alert"`. The head always starts the skeletons and hides shipping for Custom before first paint. It also cancels all native `checkout-form` submit events, and the form has no static redirect; this demo never submits card details or processes payment.
+
+`catalog.resolveOrderStrict(params, false)` accepts only a complete, unambiguous Express, Look or explicit Custom order identity and validates CMS data. `demoPricingStrict`, `destStrict` and `orderTotalsStrict` validate the deposit, tax, supported destination (Inside/Outside U.S.) and amount. Ordinary orders default to Inside U.S. only when the destination parameter is absent; an invalid supplied destination is an error. Custom requests must not carry a destination. The current visual must load and decode successfully before Checkout assigns any of the three URLs and calls `flow.ready(3)`. A shipping change recomputes and validates totals and destinations atomically. Confirmation will use the same order identity contract with the destination required for ordinary orders.
+
 ```html
 <!-- Checkout → Page Settings → Inside <head> -->
+<meta name="robots" content="noindex, nofollow">
 <style>
   [data-pc="item-render"] { display: none; }
   .pc-render [data-pc="item-render"] { display: block; }
   .pc-render [data-pc="item-photo"] { display: none; }
+  .pc-custom [data-pc="shipping-group"] { display: none; }
 </style>
 <script>
-  if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');
+(function () {
+  var root = document.documentElement;
+  root.setAttribute('data-pc-flow', 'loading');
+  root.classList.add('pc-wait');
+  if (new URLSearchParams(location.search).get('from') === 'custom') root.classList.add('pc-custom');
+  // Portfolio demo: never submit the native form or transmit its fields.
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'checkout-form') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  function loaderFailed() {
+    if (root.getAttribute('data-pc-flow') !== 'loading') return;
+    if (window.PodCandy && window.PodCandy.flow) {
+      window.PodCandy.flow.fail('loader unavailable');
+    } else {
+      root.setAttribute('data-pc-flow', 'error');
+      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
+    }
+  }
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.matches && e.target.matches('script[data-pc-entry]')) loaderFailed();
+  }, true);
+  setTimeout(function () {
+    if (!window.PodCandy || !window.PodCandy.flow) loaderFailed();
+  }, 60000);
+})();
 </script>
+<noscript><style>
+  html [data-pc-flow-content] { display: none !important; }
+  html [data-pc-flow-error] { display: block !important; }
+</style></noscript>
 
 <!-- Checkout → Page Settings → Before </body> -->
 <script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,checkout"></script>
