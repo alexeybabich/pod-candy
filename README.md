@@ -414,7 +414,7 @@ The [desktop frame](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Cand
 source it shows an error; there is no default order in the migrated Checkout.
 
 **Custom with an explicitly blank starting point (`base=blank`) shows a clear case:** the same AirPods 2
-render layers as Paint Express with a neutral white fill (`#ffffff`). This represents a blank Custom starting point, not a chosen paint color. The title is *Custom design*, the line under it is the start of the visitor's idea in
+Standard Gloss render layers as Paint Express with a neutral white fill (`#ffffff`), independent of the default Express selection. This represents a blank Custom starting point, not a chosen paint color. The title is *Custom design*, the line under it is the start of the visitor's idea in
 quotes (about 40 characters, cut at a word, so it stays within two lines like the other specs), or *Clear case · Details to follow* when they wrote nothing.
 *Edit request* and the breadcrumb go back to `/custom?idea=…`. Custom orders based on a color or a look keep their
 render or photo; their *Edit request* link also carries the idea back. Helpers: `catalog.clear()`, `catalog.idea()`,
