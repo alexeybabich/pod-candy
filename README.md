@@ -115,11 +115,11 @@ Loading skeletons alone do not protect a transaction. The shared fail-closed con
 - **Ready:** the page validates the source and CMS data, calculates the correct amount and assigns each intended URL. It calls `PodCandy.flow.ready(expectedActionCount)` only after completing those updates. The helper verifies the action count and rejects absent, placeholder and cross-origin destinations, then removes the initial disabled attributes. Page-specific validation remains mandatory. `flow.lock()` disables and clears destinations again before a new dependent selection is processed.
 - **Error:** `PodCandy.flow.fail(reason)` clears destinations, disables actions, and sets `data-pc-flow="error"`. The custom global styles hide `data-pc-flow-content` and display `data-pc-flow-error` (a page-provided, accessible error message with reload/retry). The loader also invokes this path on a failed dependent script or a 60-second readiness timeout. Errors are terminal until reload; late completion cannot re-enable actions. The page-head bootstrap must also handle failure of the loader itself, before this helper is available.
 
-Only pages explicitly migrated to this contract opt in. Express is migrated and manually accepted on staging. Gallery Template is migrated and manually accepted on staging. Custom is migrated and manually accepted on staging. Checkout is migrated in the Webflow draft and its page script. Confirmation still uses the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
+Only pages explicitly migrated to this contract opt in. Express is migrated and manually accepted on staging. Gallery Template is migrated and manually accepted on staging. Custom is migrated and manually accepted on staging. Checkout is migrated in Webflow and its page script. Confirmation is migrated in the Webflow draft and its page script. Old order branches are transitional and should be removed after the staging migration is accepted, before final release verification. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
 
 ### Loading skeletons (site-wide)
 
-On Checkout, `dest-text` uses a text skeleton to hide the default 24-hour estimate while the selected look loads. Order Confirmation masks `dispatch-label` and `delivery-label` along with their values. Test a fresh Copper fade checkout on a slow connection for any visible Petrol defaults or incorrect timing.
+On Checkout, `dest-text` uses a text skeleton to hide the default 24-hour estimate while the selected look loads. Order Confirmation additionally withholds its entire receipt until validation and visual readiness; no success message, dispatch or delivery label is visible early. Test a fresh Copper fade checkout on a slow connection for any visible Petrol defaults or incorrect timing.
 
 Wherever a script fills something in, the element carries `data-pc-skeleton` (`box` for pictures, `text` for
 texts and amounts). While the page waits for its script (`html.pc-wait`) or a picture is loading
@@ -489,16 +489,46 @@ Custom requests show review, quote and approval steps instead of dispatch and tr
 
 Deposit and tax rate: `data-pc-deposit`, `data-pc-tax` on the summary block, as on Checkout.
 
+**Fail-closed Confirmation.** The entire `page-content_wrapper` has `data-pc-flow-content`; page-head CSS prevents it from rendering until `html[data-pc-flow="ready"]`. Native supporting-text siblings display a neutral “Preparing your confirmation…” (`data-pc-flow-loading`, `role="status"`) or an error message (`data-pc-flow-error`, `role="alert"`). Neither the ordinary order title, shipping promise nor placeholder Petrol can flash on a Custom request. `catalog.resolveOrderStrict(params, true)` requires the explicit destination for regular orders and rejects it for Custom, and the same strict pricing and totals methods as Checkout are used. The receipt is populated and the correct photo or layered visual loaded and decoded before calling `flow.ready(0)` (no dynamic receipt links). An invalid URL, incorrect CMS data, unavailable script or failed image leaves the receipt hidden. The existing Home and Gallery links remain native.
+
 ```html
 <!-- Order Confirmation → Page Settings → Inside <head> -->
+<meta name="robots" content="noindex, nofollow">
 <style>
   [data-pc="item-render"] { display: none; }
   .pc-render [data-pc="item-render"] { display: block; }
   .pc-render [data-pc="item-photo"] { display: none; }
+  /* Never expose the static receipt, even before the loader runs. */
+  html:not([data-pc-flow="ready"]) [data-pc-flow-content] { display: none !important; }
+  [data-pc-flow-loading] { display: none !important; }
+  html[data-pc-flow="loading"] [data-pc-flow-loading] { display: block !important; }
 </style>
 <script>
-  if (/[?&]from=/.test(location.search)) document.documentElement.classList.add('pc-wait');
+(function () {
+  var root = document.documentElement;
+  root.setAttribute('data-pc-flow', 'loading');
+  root.classList.add('pc-wait');
+  function loaderFailed() {
+    if (root.getAttribute('data-pc-flow') !== 'loading') return;
+    if (window.PodCandy && window.PodCandy.flow) {
+      window.PodCandy.flow.fail('loader unavailable');
+    } else {
+      root.setAttribute('data-pc-flow', 'error');
+      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
+    }
+  }
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.matches && e.target.matches('script[data-pc-entry]')) loaderFailed();
+  }, true);
+  setTimeout(function () {
+    if (!window.PodCandy || !window.PodCandy.flow) loaderFailed();
+  }, 60000);
+})();
 </script>
+<noscript><style>
+  html [data-pc-flow-content] { display: none !important; }
+  html [data-pc-flow-error] { display: block !important; }
+</style></noscript>
 
 <!-- Order Confirmation → Page Settings → Before </body> -->
 <script defer src="https://pod-candy.webflow.io/code/js/loader.js" data-pc-entry="catalog,confirmation"></script>
