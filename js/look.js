@@ -2,22 +2,44 @@
  * Pod Candy — Look
  * Page: Gallery Template (/looks/<slug>). Loaded by js/loader.js with data-pc-entry="look".
  *
- * Webflow can't build a link from a CMS field, so the look's slug is taken from the
- * page URL and passed on: "Order this look" → /checkout?from=look&look=<slug>,
- * "Customize this look" → /custom?from=look&look=<slug>.
+ * The published CMS route identifies the current look. Initial markup has no
+ * usable order destination. Only a valid route unlocks both next-step links.
+ * Gallery media, lightbox and Finsweet navigation remain entirely independent.
  */
 (function () {
   'use strict';
 
-  var slug = location.pathname.split('/').filter(Boolean).pop();
-  if (!slug) return;
+  var root = document.documentElement;
+  var guarded = root.hasAttribute('data-pc-flow');
+  var flow = window.PodCandy && window.PodCandy.flow;
 
-  ['order', 'customize'].forEach(function (name) {
-    var link = document.querySelector('[data-pc="' + name + '"]');
-    if (!link) return;
-    var url = new URL(link.getAttribute('href') || '/', location.origin);
-    url.searchParams.set('from', 'look');
-    url.searchParams.set('look', slug);
-    link.setAttribute('href', url.pathname + url.search);
-  });
+  function fail(reason) {
+    if (guarded && flow) return flow.fail(reason);
+    if (guarded) root.setAttribute('data-pc-flow', 'error');
+    return false;
+  }
+
+  if (guarded && (!flow || root.getAttribute('data-pc-flow') !== 'loading')) {
+    fail('look flow unavailable');
+    return;
+  }
+  try {
+    // The CMS template is served at /looks/<slug> only. Do not derive an
+    // order from an arbitrary final pathname segment or default product.
+    var match = /^\/looks\/([a-z0-9][a-z0-9-]*)\/?$/.exec(location.pathname);
+    if (!match) return fail('invalid look route');
+    var slug = match[1];
+    var order = document.querySelector('[data-pc="order"]');
+    var customize = document.querySelector('[data-pc="customize"]');
+    if (!order || !customize) return fail('missing look actions');
+
+    var params = new URLSearchParams({ from: 'look', look: slug });
+    order.setAttribute('href', '/checkout?' + params.toString());
+    customize.setAttribute('href', '/custom?' + params.toString());
+
+    if (guarded) flow.ready(2);
+  } catch (e) {
+    fail('look initialization failed');
+    throw e;
+  }
 })();
