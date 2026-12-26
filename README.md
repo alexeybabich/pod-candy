@@ -107,6 +107,16 @@ Finsweet Attributes v2 (one script, `@finsweet/attributes@2` with `fs-list`, in 
 things, all set up with attributes in the Designer; no code for them lives here: Gallery pagination (List Load),
 the Gallery filter chips (List Filter, see below) and Previous / Next on look pages (List Previous Next, see below).
 
+### Order flow readiness (migration in progress)
+
+Loading skeletons alone do not protect a transaction. The shared fail-closed contract is documented in the Figma Read me, with the following opt-in implementation in `loader.js` and `global-styles_custom`.
+
+- **Loading:** a synchronous page-head bootstrap sets `html[data-pc-flow="loading"]`. Script-dependent links must be harmless in the original Webflow HTML (no usable order destination, `aria-disabled="true"`, `tabindex="-1"`). Mark each with `data-pc-flow-action`. Keep pending data in skeletons where appropriate.
+- **Ready:** the page validates the source and CMS data, calculates the correct amount and assigns each intended URL. It calls `PodCandy.flow.ready(expectedActionCount)` only after completing those updates. The helper verifies the action count and rejects absent, placeholder and cross-origin destinations, then removes the initial disabled attributes. Page-specific validation remains mandatory. `flow.lock()` disables and clears destinations again before a new dependent selection is processed.
+- **Error:** `PodCandy.flow.fail(reason)` clears destinations, disables actions, and sets `data-pc-flow="error"`. The custom global styles hide `data-pc-flow-content` and display `data-pc-flow-error` (a page-provided, accessible error message with reload/retry). The loader also invokes this path on a failed dependent script or a 60-second readiness timeout. Errors are terminal until reload; late completion cannot re-enable actions. The page-head bootstrap must also handle failure of the loader itself, before this helper is available.
+
+Only pages explicitly migrated to this contract opt in. Existing pages still use the legacy loader path until migrated individually (Express, Gallery Template, Custom, Checkout, Confirmation). Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
+
 ### Loading skeletons (site-wide)
 
 On Checkout, `dest-text` uses a text skeleton to hide the default 24-hour estimate while the selected look loads. Order Confirmation masks `dispatch-label` and `delivery-label` along with their values. Test a fresh Copper fade checkout on a slow connection for any visible Petrol defaults or incorrect timing.
