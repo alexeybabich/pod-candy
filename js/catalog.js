@@ -79,12 +79,11 @@
   }
 
   // A custom design with no starting point: the base model, unpainted, as a clear case.
-  // Same render layers as Paint Express, with a neutral white fill.
+  // Standard Gloss render layers with a neutral white fill, independent of Express defaults.
   function clear() {
     var model = models[firstModel];
     var finish = finishes.gloss;
-    var base = colors['metallic-petrol'];
-    var paint = base && paints[base.paint];
+    var paint = paints.standard;
     if (!model || !finish || !paint) return null;
     return {
       model: model, finish: finish, paint: paint,
