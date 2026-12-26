@@ -600,6 +600,8 @@ It temporarily points to `/film` (404) until the video is ready. The planned pla
 copy of the short film. The footer YouTube icon will link to the published video on Alexey Babich’s channel.
 
 *Contact us* intentionally opens `/contact` to showcase the “A little off track” 404 page for this concept store.
+
+The 404 visual uses a content-driven native `515 / 480` aspect ratio, `object-fit: cover` and `object-position: 50% 25%`. This crops the original 515 × 560 composition by approximately 20 px above and 60 px below at reference scale, primarily shortening the reflection. The top/bottom fades occupy 8% of the cropped height; the side fades remain unchanged. Shared section padding, width and image asset stay unchanged. Figma mirrors the crop at desktop, tablet and mobile; no viewport-height sizing or additional CSS/JS is needed.
 Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
 +1 310 555 0194 (`https://wa.me/13105550194`). Set the URL in Webflow link settings only to avoid duplicate hrefs.
 
