@@ -138,6 +138,48 @@
       sel.shade && sel.model.inside && sel.model.led ? sel : null;
   }
 
+  // The v1 demo supports these two known destination/tax policies only.
+  function destStrict(slug) {
+    if (slug !== 'inside-us' && slug !== 'outside-us') return null;
+    var d = dests[slug];
+    return d && d.name && d.text && d.priceOK && Number.isFinite(d.price) && d.price >= 0 ? d : null;
+  }
+
+  // Shared order identity contract for Checkout and Order Confirmation.
+  // Only Checkout permits the destination to be omitted on initial arrival.
+  function resolveOrderStrict(params, requireDestination) {
+    var fields = ['from', 'base', 'model', 'color', 'finish', 'look', 'dest', 'idea'];
+    if (fields.some(function (k) { return params.getAll(k).length > 1; })) return null;
+    var from = oneParam(params, 'from');
+    if (from !== 'express' && from !== 'look' && from !== 'custom') return null;
+    var custom = from === 'custom';
+    if (!custom && (params.has('base') || params.has('idea'))) return null;
+    var base = custom ? oneParam(params, 'base') : from;
+    var hasExpress = ['model', 'color', 'finish'].some(function (k) { return params.has(k); });
+    var sel = null, look = null;
+    if (base === 'express' && !params.has('look')) sel = expressStrict(params);
+    else if (base === 'look' && !hasExpress) look = lookStrict(params);
+    else if (custom && base === 'blank' && !hasExpress && !params.has('look')) sel = clearStrict();
+    else return null;
+    if (!sel && !look) return null;
+    var destination = null;
+    if (custom && params.has('dest')) return null;
+    if (!custom && params.has('dest')) {
+      destination = destStrict(oneParam(params, 'dest'));
+      if (!destination) return null;
+    } else if (!custom && requireDestination) return null;
+    return { custom: custom, base: base, blank: custom && base === 'blank', idea: custom ? idea(params) : '',
+      sel: sel, look: look, destination: destination };
+  }
+
+  function demoPricingStrict(summary) {
+    if (!summary) return null;
+    var rawDeposit = summary.getAttribute('data-pc-deposit') || '', rawTax = summary.getAttribute('data-pc-tax') || '';
+    if (!priceOK(rawDeposit) || !priceOK(rawTax)) return null;
+    var deposit = Number(rawDeposit), taxRate = Number(rawTax);
+    return deposit > 0 && taxRate <= 100 ? { deposit: deposit, taxRate: taxRate } : null;
+  }
+
   // The customer's idea from Custom, carried in the URL as ?idea=… (capped).
   var IDEA_MAX = 280;
   function idea(params) {
@@ -160,6 +202,13 @@
     var bps = destination && destination.slug === 'outside-us' ? 0 : Math.round(usPercent * 100);
     var tax = Math.round(subtotal * bps / 10000);
     return { shipping: shipping, tax: tax / 100, total: (subtotal + tax) / 100 };
+  }
+
+  function orderTotalsStrict(price, destination, taxRate) {
+    if (!Number.isFinite(price) || price <= 0 || !destination || destStrict(destination.slug) !== destination ||
+        !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) return null;
+    var totals = orderTotals(price, destination, taxRate);
+    return [totals.shipping, totals.tax, totals.total].every(function (n) { return Number.isFinite(n) && n >= 0; }) ? totals : null;
   }
 
   // The destination's dispatch promise is for Express. Gallery has its own lead time.
@@ -296,6 +345,7 @@
     models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
     express: express, look: look, clear: clear, expressStrict: expressStrict, lookStrict: lookStrict, clearStrict: clearStrict,
     idea: idea, snippet: snippet, IDEA_MAX: IDEA_MAX,
-    dest: dest, lookShipping: lookShipping, orderTotals: orderTotals, money: money, setImage: setImage, paintRender: paintRender, setImageStrict: setImageStrict, paintRenderStrict: paintRenderStrict
+    dest: dest, destStrict: destStrict, resolveOrderStrict: resolveOrderStrict, demoPricingStrict: demoPricingStrict,
+    lookShipping: lookShipping, orderTotals: orderTotals, orderTotalsStrict: orderTotalsStrict, money: money, setImage: setImage, paintRender: paintRender, setImageStrict: setImageStrict, paintRenderStrict: paintRenderStrict
   };
 })();
