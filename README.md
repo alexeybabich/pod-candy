@@ -6,6 +6,24 @@ Everything that can be done natively in Webflow is done natively. This repositor
 
 **Live site:** [pod-candy.webflow.io](https://pod-candy.webflow.io). Pod Candy is not a real store: nothing can be bought, the contacts are fictional, and the site is kept out of search engines on purpose.
 
+## Design system and handoff
+
+- **[Figma — Pod Candy](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2620-2):** Read me, Foundations, Components, responsive prototypes, specifications and Style Guide. `Experiments · Icons` is retained as a design archive, not a source of approved production styles.
+- **Webflow:** the implementation uses Client-First with project-specific extensions. The published `webflow.io` site is the staging/demo environment, not a commercial store.
+- **GitHub:** custom code and integration notes. Keep the three artifacts aligned: approve a design change in Figma, implement it in Webflow, and update the relevant Figma specifications and repository documentation. When a Webflow refinement is accepted, synchronize Figma back to the implementation.
+
+### Style Guide
+
+The [Figma Style Guide](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3317-3) and the Webflow Designer's draft `/style-guide` contain the same 15-section documentation structure. The Webflow page replaces the old Client-First sample guide; it is intentionally not published. It documents the foundations, utility classes, components, CMS specimens, motion and state behavior. Some dynamic states are documented with static specimens or preview instructions rather than running the application on the guide.
+
+The documentation UI has its own `ab-styleguide_*` namespace and **AB Style Guide** variable collection (40 variables in both Figma and Webflow). IBM Plex Mono is used for documentation labels and explanations; Webflow hosts it as IBM Plex Mono AB (400/600, WOFF2). Product specimens retain the original Pod Candy typography and tokens. In Figma use the existing components, styles and variables for new specimens; in Webflow keep documentation-only layout and decoration separate from shared production classes. Do not change product styles to fix a specimen. The guide is accepted for v1.0.0; further visual refinements and a reusable neutral template are future work.
+
+### Client-First structure
+
+Use `page-wrapper` with the shared `nav_component`, a semantic `main-wrapper` (`main#main`) and shared `footer_component`. Nest section-specific content under `section_[name]`, `padding-global`, the appropriate container and section padding, as needed. Prefer native Webflow styles and variables, section/component-specific classes, and existing utility classes. Use combo classes for variants and states rather than styling JavaScript hooks. Keep the style guide's presentation namespace separate from these production conventions.
+
+The site intentionally uses a single dark theme: the Express render assets are prepared for a black background. A second theme is not supported by this release.
+
 ## How it's served
 
 The repo is deployed to **Webflow Cloud** as a no‑framework static app (`webflow.json` → `"framework": "static"`).
@@ -238,6 +256,8 @@ Keep the CMS image set to lazy in Designer. During HTML parsing, this snippet pr
 ### Gallery filters (Finsweet List Filter)
 
 Keep 8 px between chips on both axes. `.filter_chip` supplies the horizontal margin and `.gallery_filters-form` offsets the first chip. Use only a row gap on the form to avoid doubling the horizontal spacing. From the last filter row to the cards, `.gallery_component` uses 4rem on desktop, 3rem on tablet and landscape phones, and 2.5rem on portrait phones.
+
+The Gallery heading content uses a responsive grid: from 992 px, the filters sit at the lower right of the text area with a 48 px gap; at 991 px and below, the description uses the full width and filters move beneath it with a 24 px gap. The section eyebrow remains outside the content grid.
 
 The chips above the Gallery grid (All, Standard, Metallic, Candy, Custom) are a native Webflow form with radio
 inputs that share one `name`, wired with `fs-list-element="filters"`, `fs-list-field="tags"` and
@@ -482,7 +502,7 @@ Webflow stores JSON-LD in each page’s native Schema markup field. Home links a
 
 The Gallery template describes each look as an ItemPage with a CreativeWork as its main entity. It uses the CMS name, description and slug. After publishing, check that two different looks render distinct names and URLs in valid JSON-LD with no unresolved Webflow tokens.
 
-Keep the portfolio disclaimer and omit commercial offers. When changing SEO copy or the staging domain, update the corresponding schema values in Webflow.
+Keep the portfolio disclaimer and omit commercial offers. When changing SEO copy or the staging domain, update the corresponding schema values in Webflow. Only the Gallery CMS template is published; supporting CMS templates are intentionally unpublished. The Designer's audit may still show the three ignored look-pager warnings described above, even when the published links have valid accessible names.
 
 ### Open Graph artwork
 
@@ -521,11 +541,11 @@ Bind fixed component gaps to the existing Layout `Spacing/*` variables rather th
 
 ### Typography
 
-Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 500, 700). The Base collection controls three font roles. Use `Font Family/heading` for Display and H1–H6, `Font Family/body` for reading text and `Font Family/ui` for controls, captions and prices. The corresponding Figma roles live in Font families. Change the family in both tools and check wrapping after the fonts load.
+Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 500, 700). The Custom Fonts settings use Times as the available fallback for Newsreader and Arial for Hanken Grotesk and IBM Plex Mono AB; the Webflow fallback selector does not offer a monospace option. The Base collection controls three font roles. Use `Font Family/heading` for Display and H1–H6, `Font Family/body` for reading text and `Font Family/ui` for controls, captions and prices. The corresponding Figma roles live in Font families. Change the family in both tools and check wrapping after the fonts load.
 
 Use Newsreader Light Italic (300) for “by hand.”, “lacquer.”, “One day.” and “more personal?” on [Home](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=91-486). On [About](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=106-927), emphasize “steady hands.” and “matters.” only. Keep “Ready when you are.” upright. In the shared Footer, italicize “first.” in “New colors, first.” on every page. Apply the style to the text range in each Figma Footer master (desktop, tablet and mobile). In Webflow, these accents use `span.text-style-italic` and inherit family, weight, size and spacing from the heading. When changing the heading family, include a genuine 300 italic face.
 
-Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy. The Home hero keeps its responsive size override.
+Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). The shared footer credits the author as “Designed and built by Alexey Babich”. Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy. The Home hero keeps its responsive size override.
 
 Price, Amount and Pager sizes are independent of H2–H4. In Figma, use `UI size/price`, `UI size/amount` and `UI size/pager` with the corresponding text styles. In Webflow, use `Price/font-size` (56/48/40/36 px), `Amount/font-size` (40/36/32/28 px) and `Pager/font-size` (28/24/24/22 px) in Typography. Price is used by `.text-style-price` and `.photoset_price`; Amount by `.order-summary_amount`; Pager by `.text-style-pager` (all three look-pager link templates). Values are in Desktop / Tablet / Mobile landscape / Mobile portrait order; changing a heading no longer changes these UI sizes.
 
@@ -537,6 +557,12 @@ Use `.text-style-eyebrow` for section labels and look-pager labels: Hanken Grote
 - **Scripts locate project elements through `data-pc="…"` attributes, not Client‑First styling classes.** Express uses `controls`, `preview-crop`, `preview-render`, `preview-fade`, and the three `palette` / `palette-grid` pairs for sticky preview, native scrolling, scrollbar rails and radio groups. Checkout uses `shipping-group` for the delivery block. Keep these hooks on the corresponding elements; publish Webflow markup before deploying script changes that require new hooks. Native Webflow classes (e.g. `.w-tabs`, `.w-checkbox-input`, `w--current`), explicit state classes (`is-selected`, `is-on`, `is-visible`, `pc-*`, `has-rail`), and dynamically created scrollbar styling classes remain intentional contracts, not general DOM lookup hooks. Rename those only with the corresponding integration or CSS update.
 - **CSS that must be visible in the Webflow Designer canvas** lives in the Global / Styles or closest relevant local Embed (see *Webflow CSS architecture* above).
 - Plain CSS and JavaScript, no build step.
+
+## Release verification
+
+Before marking v1.0.0, verify the published staging site against Figma and the repository documentation. Check desktop, tablet and mobile layouts, including 375 px and extended compatibility at 320 px, Gallery pagination at enlarged root font sizes (18/20 px), Express palette scrolling and Order Now, and Checkout payment fields. Test Express and Gallery order flows, Custom requests, Order Confirmation, navigation, keyboard focus and reduced motion. Check that the correct selection and price persist through the order flow, including slow connections. The Checkout customer details are fictional demonstration data (Max Cherry); no real payment is processed.
+
+Keep the historical performance figures above as dated lab results; they do not certify performance after subsequent changes. Final verification and the v1.0.0 release are separate from updating this README.
 
 ## License
 
