@@ -212,6 +212,8 @@ Swatches use a 4 px gap on both axes. Paint tabs use `clamp(0.875rem, 1.875vw, 1
 
 Tab focuses the selected swatch. Right/Down and Left/Up move to the next and previous visible colors, wrapping within the current paint type. The selected swatch scrolls into view. Tab continues to Matte.
 
+The Matte switch restores its state from the validated `finish` URL parameter. `express.js` synchronizes the checkbox, `is-on`, `aria-checked` and Webflow's `w--redirected-checked` visual class, including reconciliation after the native change event. The native focus class is untouched.
+
 The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
 
 On desktop, `.express_summary-column` has a 14rem minimum. Order Now fills the available width up to 15rem. The swatches and preview retain their 233 px and 439 px minima.
