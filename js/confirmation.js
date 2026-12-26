@@ -17,16 +17,15 @@
   'use strict';
 
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
   var flow = window.PodCandy && window.PodCandy.flow;
   var done = function () { root.classList.remove('pc-wait'); };
   function fail(reason) {
-    if (guarded && flow) return flow.fail(reason);
-    if (guarded) root.setAttribute('data-pc-flow', 'error');
-    done();
+    if (flow) return flow.fail(reason);
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
     return false;
   }
-  if (guarded && (!flow || root.getAttribute('data-pc-flow') !== 'loading')) {
+  if (!flow || root.getAttribute('data-pc-flow') !== 'loading') {
     fail('confirmation flow unavailable');
     return;
   }
@@ -43,9 +42,8 @@
     var pc = function (name) { return document.querySelector('[data-pc="' + name + '"]'); };
     var setText = function (name, text) { var el = pc(name); if (el) el.textContent = text; };
     var params = new URLSearchParams(location.search);
-    var from = params.get('from');
 
-    if (guarded && (!cat || !cat.resolveOrderStrict || !cat.demoPricingStrict || !cat.orderTotalsStrict ||
+    if ((!cat || !cat.resolveOrderStrict || !cat.demoPricingStrict || !cat.orderTotalsStrict ||
         ['summary','status','confirmation-title','confirmation-intro','order-no','item-name','item-spec',
          'step-one','step-one-text','step-two','step-two-text','step-three','step-three-text',
          'dispatch-label','delivery-label','ship-to-label','dispatch','delivery','ship-to',
@@ -53,27 +51,21 @@
       return fail('missing confirmation data or fields');
     }
     // Unlike Checkout, a regular confirmation must carry an explicit destination.
-    var resolved = guarded ? cat.resolveOrderStrict(params, true) : null;
-    if (guarded && !resolved) return fail('missing or invalid confirmation identity');
-    var custom = guarded ? resolved.custom : from === 'custom';
-    var base = guarded ? resolved.base : (custom ? params.get('base') : from);
-    var blank = guarded ? resolved.blank : custom && (!base || base === 'blank');
-    var idea = guarded ? resolved.idea : (custom ? cat.idea(params) : '');
-    var sel = guarded ? resolved.sel : (base === 'express' ? cat.express(params) : (blank ? cat.clear() : null));
-    var look = guarded ? resolved.look : (base === 'look' ? cat.look(params) : null);
-    // Compatibility with the previously published template until migration.
-    if (!sel && !look) {
-      if (from) console.warn('[pod-candy] confirmation: unknown order, keeping the default');
-      done();
-      return;
-    }
+    var resolved = cat.resolveOrderStrict(params, true);
+    if (!resolved) return fail('missing or invalid confirmation identity');
+    var custom = resolved.custom;
+    var base = resolved.base;
+    var blank = resolved.blank;
+    var idea = resolved.idea;
+    var sel = resolved.sel;
+    var look = resolved.look;
 
     var summary = pc('summary');
-    var pricing = guarded ? cat.demoPricingStrict(summary) : null;
-    if (guarded && !pricing) return fail('invalid deposit or tax rate');
-    var deposit = guarded ? pricing.deposit : (Number(summary && summary.getAttribute('data-pc-deposit')) || 0);
-    var taxRate = guarded ? pricing.taxRate : (Number(summary && summary.getAttribute('data-pc-tax')) || 0);
-    var dest = guarded ? resolved.destination : (custom ? null : cat.dest(params.get('dest')) || cat.dests['inside-us'] || cat.destList[0] || null);
+    var pricing = cat.demoPricingStrict(summary);
+    if (!pricing) return fail('invalid deposit or tax rate');
+    var deposit = pricing.deposit;
+    var taxRate = pricing.taxRate;
+    var dest = resolved.destination;
 
     var name, spec, price, startVisual;
     if (sel) {
@@ -82,8 +74,7 @@
       price = sel.total;
       root.classList.add('pc-render');
       startVisual = function (cb) {
-        if (guarded) cat.paintRenderStrict(pc('point-render'), sel, cb);
-        else { cat.paintRender(pc('point-render'), sel); cb(true); }
+        cat.paintRenderStrict(pc('point-render'), sel, cb);
       };
     } else {
       name = look.name;
@@ -92,8 +83,7 @@
       var photo = pc('item-photo');
       if (photo) photo.setAttribute('alt', look.name + ' AirPods case');
       startVisual = function (cb) {
-        if (guarded) cat.setImageStrict(photo, look.photo, cb);
-        else { cat.setImage(photo, look.photo); cb(true); }
+        cat.setImageStrict(photo, look.photo, cb);
       };
     }
     if (blank) {
@@ -107,7 +97,7 @@
     if (custom) {
       total = deposit;
     } else {
-      var totals = guarded ? cat.orderTotalsStrict(price, dest, taxRate) : cat.orderTotals(price, dest, taxRate);
+      var totals = cat.orderTotalsStrict(price, dest, taxRate);
       if (!totals) return fail('invalid confirmation totals');
       total = totals.total;
     }
@@ -129,7 +119,7 @@
         setText('delivery', shipping.transit);
       } else {
         var arrives = /arrives in ([^·]+)/i.exec(dest.text);
-        if (guarded && (!arrives || !arrives[1].trim())) return fail('missing transit estimate');
+        if ((!arrives || !arrives[1].trim())) return fail('missing transit estimate');
         if (arrives) setText('delivery', arrives[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }));
       }
     }
@@ -156,10 +146,10 @@
     // There are no dynamic links on the receipt. Reveal its full content
     // only after the correct visual is ready and every text has been set.
     startVisual(function (ok) {
-      if (guarded && root.getAttribute('data-pc-flow') !== 'loading') return;
+      if (root.getAttribute('data-pc-flow') !== 'loading') return;
       if (!ok) return fail('confirmation image failed to load or decode');
       try {
-        if (guarded && !flow.ready(0)) return;
+        if (!flow.ready(0)) return;
         done();
       } catch (e) { fail('confirmation reveal failed'); }
     });

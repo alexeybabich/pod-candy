@@ -10,16 +10,16 @@
   'use strict';
 
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
   var flow = window.PodCandy && window.PodCandy.flow;
 
   function fail(reason) {
-    if (guarded && flow) return flow.fail(reason);
-    if (guarded) root.setAttribute('data-pc-flow', 'error');
+    if (flow) return flow.fail(reason);
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
     return false;
   }
 
-  if (guarded && (!flow || root.getAttribute('data-pc-flow') !== 'loading')) {
+  if (!flow || root.getAttribute('data-pc-flow') !== 'loading') {
     fail('look flow unavailable');
     return;
   }
@@ -37,7 +37,7 @@
     order.setAttribute('href', '/checkout?' + params.toString());
     customize.setAttribute('href', '/custom?' + params.toString());
 
-    if (guarded) flow.ready(2);
+    flow.ready(2);
   } catch (e) {
     fail('look initialization failed');
     throw e;

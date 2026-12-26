@@ -19,22 +19,17 @@
   'use strict';
 
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
   var flow = window.PodCandy && window.PodCandy.flow;
   var done = function () { root.classList.remove('pc-wait'); };
-  var showStart = function () { root.classList.remove('pc-from'); if (!guarded) done(); };
+  var showStart = function () { root.classList.remove('pc-from'); };
 
   function fail(reason) {
-    if (guarded && flow) return flow.fail(reason);
-    if (guarded) {
-      root.setAttribute('data-pc-flow', 'error');
-      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
-      return false;
-    }
-    showStart();
+    if (flow) return flow.fail(reason);
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
     return false;
   }
-  if (guarded && (!flow || root.getAttribute('data-pc-flow') !== 'loading')) {
+  if (!flow || root.getAttribute('data-pc-flow') !== 'loading') {
     fail('custom flow unavailable');
     return;
   }
@@ -64,14 +59,14 @@
       idea: pc('idea'),
       deposit: pc('deposit')
     };
-    if (guarded && (!cat || !cat.expressStrict || !cat.lookStrict || !cat.clearStrict ||
+    if ((!cat || !cat.expressStrict || !cat.lookStrict || !cat.clearStrict ||
         !ui.deposit || !ui.idea || !ui.link)) return fail('missing request data or controls');
 
     var next = new URLSearchParams();
     next.set('from', 'custom');
     var sel = null, look = null, pointHref = '', startVisual = null;
 
-    if (guarded) {
+    {
       // Blank is an intentional source only when no order identity was supplied.
       // Never downgrade a malformed Express or Look request to a blank design.
       var hasExpress = ['model', 'color', 'finish'].some(function (k) { return params.has(k); });
@@ -85,10 +80,6 @@
       if ((sel || look) && ['block','name','source','linkText','price'].some(function (k) { return !ui[k]; })) {
         return fail('missing starting point UI');
       }
-    } else {
-      // Compatibility with the previously published markup during migration.
-      sel = cat && from === 'express' ? cat.express(params) : null;
-      look = cat && from === 'look' ? cat.look(params) : null;
     }
 
     if (sel) {
@@ -105,8 +96,7 @@
       next.set('color', sel.color.slug);
       next.set('finish', sel.finish.slug);
       startVisual = function (cb) {
-        if (guarded) cat.paintRenderStrict(ui.render, sel, cb);
-        else { cat.paintRender(ui.render, sel); cb(true); }
+        cat.paintRenderStrict(ui.render, sel, cb);
       };
     } else if (look) {
       ui.name.textContent = look.name;
@@ -120,15 +110,13 @@
       next.set('base', 'look');
       next.set('look', look.slug);
       startVisual = function (cb) {
-        if (guarded) cat.setImageStrict(ui.photo, look.photo, cb);
-        else { cat.setImage(ui.photo, look.photo); cb(true); }
+        cat.setImageStrict(ui.photo, look.photo, cb);
       };
     } else {
-      if (from && !guarded) console.warn('[pod-candy] custom: unknown starting point, showing the start options');
       showStart();
       next.set('base', 'blank');
       // The hidden, unused change link must never become active on blank requests.
-      if (guarded) ui.link.removeAttribute('data-pc-flow-action');
+      ui.link.removeAttribute('data-pc-flow-action');
     }
 
     var startIdea = cat ? cat.idea(params) : '';
@@ -142,18 +130,18 @@
       ui.deposit.setAttribute('href', '/checkout?' + next.toString());
     }
     if (ui.idea) ui.idea.addEventListener('input', function () {
-      if (guarded && root.getAttribute('data-pc-flow') !== 'ready') return;
+      if (root.getAttribute('data-pc-flow') !== 'ready') return;
       try { writeDeposit(); } catch (e) { fail('request update failed'); }
     });
 
     function complete(ok) {
-      if (guarded && root.getAttribute('data-pc-flow') !== 'loading') return;
+      if (root.getAttribute('data-pc-flow') !== 'loading') return;
       if (!ok) return fail('starting point image failed to load or decode');
       try {
         if (pointHref && ui.link) ui.link.setAttribute('href', pointHref);
         // Read the latest text, including any idea typed while images were loading.
         writeDeposit();
-        if (guarded && !flow.ready(pointHref ? 2 : 1)) return;
+        if (!flow.ready(pointHref ? 2 : 1)) return;
         done();
       } catch (e) { fail('request preparation failed'); }
     }

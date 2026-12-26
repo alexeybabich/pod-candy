@@ -21,10 +21,13 @@
   var DEV = 'http://localhost:5173';
   var KEY = 'pc-dev';
 
-  // New order flows opt in from a synchronous page-head snippet. Legacy pages
-  // retain their existing behavior until their markup and scripts are migrated.
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
+  var current = document.currentScript;
+  var entries = (current && current.getAttribute('data-pc-entry') || '')
+    .split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  // Order scripts require the prepaint guard. Non-order pages (e.g. Home) are independent.
+  var orderEntry = entries.some(function (name) { return ['express','look','custom','checkout','confirmation'].indexOf(name) !== -1; });
+  var guarded = orderEntry || root.hasAttribute('data-pc-flow');
   var flowTimer;
   var FLOW_TIMEOUT = 60000;
   function flowActions() {
@@ -80,6 +83,19 @@
     root.classList.remove('pc-wait', 'pc-loading');
     return true;
   }
+  if (orderEntry && !root.hasAttribute('data-pc-flow')) {
+    // Reject stale markup rather than running a permissive order script.
+    ['order','customize','deposit','point-link','pay','item-link','crumb'].forEach(function (name) {
+      var a = document.querySelector('[data-pc="' + name + '"]');
+      if (a) {
+        a.removeAttribute('href');
+        a.setAttribute('aria-disabled', 'true');
+        a.setAttribute('tabindex', '-1');
+      }
+    });
+    fail('missing page-head order guard');
+    return;
+  }
   if (guarded) {
     window.PodCandy = window.PodCandy || {};
     window.PodCandy.flow = { lock: lock, ready: ready, fail: fail };
@@ -94,9 +110,6 @@
     if (!lock()) return;
   }
 
-  var current = document.currentScript;
-  var entries = (current && current.getAttribute('data-pc-entry') || '')
-    .split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   if (!entries.length) {
     if (guarded) fail('missing data-pc-entry');
     else console.warn('[pod-candy] loader: missing data-pc-entry');
@@ -113,8 +126,7 @@
     dev = flag === '1';
   }
 
-  // Migrated order flows fail closed. Keep the legacy behavior only for pages
-  // not yet migrated, including the non-order Home lineup.
+  // Order flows fail closed. Non-order pages retain their independent loading behavior.
   function giveUp(name) {
     if (guarded) return fail('could not load ' + name + '.js');
     root.classList.remove('pc-wait', 'pc-from', 'pc-loading');

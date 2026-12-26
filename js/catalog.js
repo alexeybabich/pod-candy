@@ -63,19 +63,12 @@
   });
   destList.sort(function (a, b) { return a.order - b.order; });
 
-  // Find a destination by a select value: slug, name or option text.
-  function dest(value) {
-    if (!value) return null;
-    var v = String(value).trim().toLowerCase();
-    return dests[v] || destList.filter(function (d) { return d.name.toLowerCase() === v; })[0] || null;
-  }
-
   // An Express selection, resolved against the CMS. Returns null if it isn't valid.
   function express(params) {
     var color = colors[params.get('color')];
     if (!color) return null;
-    var model = models[params.get('model')] || models[firstModel];
-    var finish = finishes[params.get('finish')] || finishes.gloss;
+    var model = models[params.get('model')];
+    var finish = finishes[params.get('finish')];
     var paint = paints[color.paint];
     if (!model || !finish || !paint) return null;
     return {
@@ -83,10 +76,6 @@
       total: model.price + paint.price + finish.price,
       shade: renders[[model.slug, paint.slug, finish.slug].join('|')] || ''
     };
-  }
-
-  function look(params) {
-    return looks[params.get('look')] || null;
   }
 
   // A custom design with no starting point: the base model, unpainted, as a clear case.
@@ -104,8 +93,7 @@
     };
   }
 
-  // Opt-in strict resolvers: no substitution of missing/invalid order data.
-  // The legacy helpers above remain available until the other flows are migrated.
+  // Strict resolvers: no substitution of missing/invalid order data.
   function validSelection(sel) {
     return !!(sel && sel.model && sel.model.name && sel.model.priceOK && sel.model.price > 0 &&
       sel.color && sel.color.name && sel.color.hex && sel.paint && sel.paint.name && sel.paint.priceOK &&
@@ -239,55 +227,6 @@
     if (box) box.classList.toggle('pc-busy', on);
   }
 
-  // Swap an image's source after it has loaded, so it never flashes empty.
-  function setImage(img, url, done) {
-    var cb = done || function () {};
-    if (!img || !url) return cb();
-    busy(img, true);
-    done = function () { busy(img, false); cb(); };
-    var pre = new Image();
-    pre.onload = function () {
-      img.removeAttribute('srcset');
-      img.removeAttribute('sizes');
-      img.setAttribute('src', url);
-      done();
-    };
-    pre.onerror = done;
-    pre.src = url;
-  }
-
-  // Load a layer without the pulse of its own (the whole render pulses).
-  function preloadInto(img, url, done) {
-    if (!img || !url) return done();
-    var pre = new Image();
-    pre.onload = function () {
-      img.removeAttribute('srcset');
-      img.removeAttribute('sizes');
-      img.setAttribute('src', url);
-      done();
-    };
-    pre.onerror = done;
-    pre.src = url;
-  }
-
-  // Paint a layered render (fill + shade + inside + led) inside root.
-  function paintRender(root, sel, done) {
-    if (!root || !sel) return done && done();
-    busy(root, true);
-    var pending = 3;
-    var one = function () {
-      if (--pending) return;
-      // The color goes in together with the layers: never a bare color square.
-      var fill = pc('fill', root);
-      if (fill && sel.color.hex) fill.style.backgroundColor = sel.color.hex;
-      busy(root, false);
-      if (done) done();
-    };
-    preloadInto(pc('layer-shade', root), sel.shade, one);
-    preloadInto(pc('layer-inside', root), sel.model.inside, one);
-    preloadInto(pc('layer-led', root), sel.model.led, one);
-  }
-
   // Strict visual helpers: never reveal a stale static picture on load/decode
   // failure. All required layers must succeed before the render is committed.
   function preloadStrict(url, done) {
@@ -343,9 +282,9 @@
   window.PodCandy = window.PodCandy || {};
   window.PodCandy.catalog = {
     models: models, renders: renders, paints: paints, finishes: finishes, colors: colors, looks: looks, dests: dests, destList: destList,
-    express: express, look: look, clear: clear, expressStrict: expressStrict, lookStrict: lookStrict, clearStrict: clearStrict,
+    expressStrict: expressStrict, lookStrict: lookStrict, clearStrict: clearStrict,
     idea: idea, snippet: snippet, IDEA_MAX: IDEA_MAX,
-    dest: dest, destStrict: destStrict, resolveOrderStrict: resolveOrderStrict, demoPricingStrict: demoPricingStrict,
-    lookShipping: lookShipping, orderTotals: orderTotals, orderTotalsStrict: orderTotalsStrict, money: money, setImage: setImage, paintRender: paintRender, setImageStrict: setImageStrict, paintRenderStrict: paintRenderStrict
+    destStrict: destStrict, resolveOrderStrict: resolveOrderStrict, demoPricingStrict: demoPricingStrict,
+    lookShipping: lookShipping, orderTotalsStrict: orderTotalsStrict, money: money, setImageStrict: setImageStrict, paintRenderStrict: paintRenderStrict
   };
 })();

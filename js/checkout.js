@@ -23,16 +23,15 @@
   'use strict';
 
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
   var flow = window.PodCandy && window.PodCandy.flow;
   var done = function () { root.classList.remove('pc-wait'); };
   function fail(reason) {
-    if (guarded && flow) return flow.fail(reason);
-    if (guarded) root.setAttribute('data-pc-flow', 'error');
-    done();
+    if (flow) return flow.fail(reason);
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
     return false;
   }
-  if (guarded && (!flow || root.getAttribute('data-pc-flow') !== 'loading')) {
+  if (!flow || root.getAttribute('data-pc-flow') !== 'loading') {
     fail('checkout flow unavailable');
     return;
   }
@@ -48,7 +47,6 @@
     var pc = function (name) { return document.querySelector('[data-pc="' + name + '"]'); };
     var setText = function (el, text) { if (el) el.textContent = text; };
     var params = new URLSearchParams(location.search);
-    var from = params.get('from');
 
     var ui = {
       summary: pc('summary'),
@@ -69,13 +67,13 @@
       destText: pc('dest-text')
     };
 
-    if (guarded && (!cat || !cat.resolveOrderStrict || !cat.demoPricingStrict || !cat.orderTotalsStrict ||
+    if ((!cat || !cat.resolveOrderStrict || !cat.demoPricingStrict || !cat.orderTotalsStrict ||
         ['summary','name','spec','link','crumb','lineLabel','linePrice','shipLabel','shipPrice','tax','total','pay','select','destText']
           .some(function (k) { return !ui[k]; }))) return fail('missing checkout data or controls');
-    var pricing = guarded ? cat.demoPricingStrict(ui.summary) : null;
-    if (guarded && !pricing) return fail('invalid deposit or tax rate');
-    var deposit = guarded ? pricing.deposit : (Number(ui.summary && ui.summary.getAttribute('data-pc-deposit')) || 0);
-    var taxRate = guarded ? pricing.taxRate : (Number(ui.summary && ui.summary.getAttribute('data-pc-tax')) || 0);
+    var pricing = cat.demoPricingStrict(ui.summary);
+    if (!pricing) return fail('invalid deposit or tax rate');
+    var deposit = pricing.deposit;
+    var taxRate = pricing.taxRate;
 
     // Link text sits next to the arrow image: replace only the text.
     function setLinkText(link, text) {
@@ -88,20 +86,14 @@
     }
 
     // Resolve the item. "custom" wraps an Express selection or a look.
-    var resolved = guarded ? cat.resolveOrderStrict(params, false) : null;
-    if (guarded && !resolved) return fail('missing or invalid order identity');
-    var custom = guarded ? resolved.custom : from === 'custom';
-    var base = guarded ? resolved.base : (custom ? params.get('base') : from);
-    var blank = guarded ? resolved.blank : custom && (!base || base === 'blank');
-    var idea = guarded ? resolved.idea : (custom ? cat.idea(params) : '');
-    var sel = guarded ? resolved.sel : (base === 'express' ? cat.express(params) : (blank ? cat.clear() : null));
-    var look = guarded ? resolved.look : (base === 'look' ? cat.look(params) : null);
-    // Legacy staging markup remains compatible until the new draft is published.
-    if (!guarded && !sel && !look) {
-      if (from) console.warn('[pod-candy] checkout: unknown item, showing the default Paint Express case');
-      custom = false;
-      sel = cat.express(new URLSearchParams('color=metallic-petrol&finish=gloss'));
-    }
+    var resolved = cat.resolveOrderStrict(params, false);
+    if (!resolved) return fail('missing or invalid order identity');
+    var custom = resolved.custom;
+    var base = resolved.base;
+    var blank = resolved.blank;
+    var idea = resolved.idea;
+    var sel = resolved.sel;
+    var look = resolved.look;
 
     var order = new URLSearchParams();
     var item = {};
@@ -124,8 +116,7 @@
       order.set('finish', sel.finish.slug);
       root.classList.add('pc-render');
       startVisual = function (cb) {
-        if (guarded) cat.paintRenderStrict(ui.render, sel, cb);
-        else { cat.paintRender(ui.render, sel); cb(true); }
+        cat.paintRenderStrict(ui.render, sel, cb);
       };
     } else {
       item = {
@@ -141,8 +132,7 @@
       order.set('look', look.slug);
       if (ui.photo) ui.photo.setAttribute('alt', look.name + ' AirPods case');
       startVisual = function (cb) {
-        if (guarded) cat.setImageStrict(ui.photo, look.photo, cb);
-        else { cat.setImage(ui.photo, look.photo); cb(true); }
+        cat.setImageStrict(ui.photo, look.photo, cb);
       };
     }
 
@@ -170,15 +160,13 @@
     setText(ui.name, item.name);
     setText(ui.spec, item.spec);
     setLinkText(ui.link, item.link[0]);
-    if (!guarded && ui.link) ui.link.setAttribute('href', item.link[1]);
     setText(ui.crumb, item.crumb[0]);
-    if (!guarded && ui.crumb) ui.crumb.setAttribute('href', item.crumb[1]);
     setText(ui.lineLabel, item.label);
     setText(ui.linePrice, cat.money(custom ? deposit : item.price, true));
     if (custom) {
       // No delivery choice or carrier estimate until the design is quoted.
       var group = pc('shipping-group');
-      if (guarded && !group) return fail('missing shipping group');
+      if (!group) return fail('missing shipping group');
       if (group) group.style.display = 'none';
       if (ui.select) ui.select.disabled = true;
       setText(pc('checkout-crumb'), 'Deposit');
@@ -204,12 +192,9 @@
         setText(ui.total, cat.money(deposit, true));
         return true;
       }
-      var opt = ui.select && ui.select.selectedIndex >= 0 ? ui.select.options[ui.select.selectedIndex] : null;
-      var d = guarded ? cat.destStrict(ui.select.value) :
-        ((ui.select && cat.dest(ui.select.value)) || (opt && cat.dest(opt.text)) ||
-        cat.dests['inside-us'] || cat.dest(Object.keys(cat.dests)[0]));
+      var d = cat.destStrict(ui.select.value);
 
-      var totals = guarded ? cat.orderTotalsStrict(item.price, d, taxRate) : cat.orderTotals(item.price, d, taxRate);
+      var totals = cat.orderTotalsStrict(item.price, d, taxRate);
       if (!totals) return false;
       var total = totals.total;
       if (d) setText(ui.shipLabel, 'Shipping · ' + d.name);
@@ -231,7 +216,7 @@
       if (ui.pay) ui.pay.setAttribute('href', payBase + '?' + order.toString());
     }
 
-    if (guarded && !custom) {
+    if (!custom) {
       // The native select is populated exclusively from supported CMS records.
       var choices = cat.destList.filter(function (d) { return cat.destStrict(d.slug) === d; });
       var wanted = resolved.destination || cat.destStrict('inside-us');
@@ -240,32 +225,27 @@
       ui.select.innerHTML = '';
       choices.forEach(function (d) { ui.select.add(new Option(d.name, d.slug)); });
       ui.select.value = wanted.slug;
-    } else if (!custom && ui.select && cat.destList.length) {
-      ui.select.innerHTML = '';
-      cat.destList.forEach(function (d) { ui.select.add(new Option(d.name, d.slug)); });
-      var legacyWanted = cat.dest(params.get('dest'));
-      if (legacyWanted) ui.select.value = legacyWanted.slug;
     }
 
     if (!custom && ui.select) ui.select.addEventListener('change', function () {
       // A change before readiness is applied when the visual finishes; until
       // then the links have no href. A ready flow updates atomically.
-      if (guarded && root.getAttribute('data-pc-flow') !== 'ready') return;
+      if (root.getAttribute('data-pc-flow') !== 'ready') return;
       try {
-        if (guarded && !flow.lock()) return;
+        if (!flow.lock()) return;
         if (!updateTotals()) return fail('invalid shipping selection');
         writeActions();
-        if (guarded) flow.ready(3);
+        flow.ready(3);
       } catch (e) { fail('shipping update failed'); }
     });
 
     function complete(ok) {
-      if (guarded && root.getAttribute('data-pc-flow') !== 'loading') return;
+      if (root.getAttribute('data-pc-flow') !== 'loading') return;
       if (!ok) return fail('order image failed to load or decode');
       try {
         if (!updateTotals()) return fail('invalid order total or destination');
         writeActions();
-        if (guarded && !flow.ready(3)) return;
+        if (!flow.ready(3)) return;
         done();
       } catch (e) { fail('order preparation failed'); }
     }

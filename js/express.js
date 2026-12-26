@@ -19,24 +19,16 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var guarded = root.hasAttribute('data-pc-flow');
   var flow = window.PodCandy && window.PodCandy.flow;
 
   function fail(reason) {
-    if (guarded) {
-      if (flow) return flow.fail(reason);
-      // A cached or unavailable loader must not unlock the static markup.
-      root.setAttribute('data-pc-flow', 'error');
-      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
-      return false;
-    }
-    // Keep the previously published markup compatible during deployment.
-    root.classList.remove('pc-wait', 'pc-loading');
-    root.classList.add('pc-ready');
+    if (flow) return flow.fail(reason);
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
     return false;
   }
 
-  if (guarded && (!flow || root.getAttribute('data-pc-flow') === 'error')) {
+  if (!flow || root.getAttribute('data-pc-flow') !== 'loading') {
     fail('order flow unavailable');
     return;
   }
@@ -58,9 +50,9 @@
   var src = function (img) { return img ? img.getAttribute('src') || '' : ''; };
 
   var preview = pc('preview');
-  if (!preview) { if (guarded) fail('missing preview'); return; }
+  if (!preview) { fail('missing preview'); return; }
   function price(value) {
-    return guarded ? (value.trim() === '' ? NaN : Number(value)) : (Number(value) || 0);
+    return value.trim() === '' ? NaN : Number(value);
   }
 
   // ---- Data from the CMS ----------------------------------------------------
@@ -130,7 +122,7 @@
   // In the migrated markup the links have no usable static destination.
   // These are the two approved flow routes, not URLs copied from placeholders.
   var linkBase = { order: '/checkout', customize: '/custom' };
-  if (guarded && ['model','finish','fill','shade','inside','led','name','spec','price','order','customize'].some(function (k) { return !ui[k]; })) {
+  if (['model','finish','fill','shade','inside','led','name','spec','price','order','customize'].some(function (k) { return !ui[k]; })) {
     fail('missing configurator elements');
     return;
   }
@@ -144,27 +136,27 @@
   // ---- State ----------------------------------------------------------------
 
   var params = new URLSearchParams(location.search);
-  if (guarded && ['model', 'color', 'finish'].some(function (key) {
+  if (['model', 'color', 'finish'].some(function (key) {
     var map = key === 'model' ? models : key === 'color' ? colors : finishes;
-    return params.has(key) && !map[params.get(key)];
+    return params.getAll(key).length > 1 || (params.has(key) && !map[params.get(key)]);
   })) {
     fail('invalid selection in URL');
     return;
   }
   var state = {
     model: models[params.get('model')] ? params.get('model') : modelOrder[0],
-    color: colors[params.get('color')] ? params.get('color') : (guarded || colors[DEFAULTS.color] ? DEFAULTS.color : Object.keys(colors)[0]),
+    color: colors[params.get('color')] ? params.get('color') : DEFAULTS.color,
     finish: finishes[params.get('finish')] ? params.get('finish') : DEFAULTS.finish
   };
 
   function current() {
     var model = models[state.model];
     var color = colors[state.color];
-    if (guarded && (!model || !color || !paints[color.paint] || !finishes[state.finish])) {
+    if ((!model || !color || !paints[color.paint] || !finishes[state.finish])) {
       throw new Error('Invalid CMS selection');
     }
-    var paint = paints[color.paint] || { name: color.paint, price: 0 };
-    var finish = finishes[state.finish] || { name: state.finish, price: 0 };
+    var paint = paints[color.paint];
+    var finish = finishes[state.finish];
     return {
       model: model,
       color: color,
@@ -197,12 +189,12 @@
   function whenReady(img, url, done) {
     if (img && url && src(img) === url && !loaded[url]) {
       if (img.complete && img.naturalWidth) { loaded[url] = true; return done(true); }
-      if (guarded && img.complete && !img.naturalWidth) return done(false);
+      if (img.complete && !img.naturalWidth) return done(false);
       var finish = function (e) {
         img.removeEventListener('load', finish);
         img.removeEventListener('error', finish);
         var ok = e.type === 'load';
-        if (ok || !guarded) loaded[url] = true;
+        if (ok) loaded[url] = true;
         done(ok);
       };
       img.addEventListener('load', finish);
@@ -293,12 +285,12 @@
   var token = 0;
   var first = true;
   function render() {
-    if (guarded && !flow.lock()) return;
+    if (!flow.lock()) return;
     var mine = ++token;
     var c;
     try {
       c = current();
-      if (guarded && (!c.model.name || !c.color.name || !c.color.hex || !c.paint.name || !c.finish.name ||
+      if ((!c.model.name || !c.color.name || !c.color.hex || !c.paint.name || !c.finish.name ||
           ![c.model.price, c.paint.price, c.finish.price, c.total].every(function (n) { return Number.isFinite(n) && n >= 0; }) ||
           c.model.price <= 0 || !c.shade || !c.model.inside || !c.model.led)) {
         return fail('incomplete CMS configuration');
@@ -320,15 +312,15 @@
     setBusy(true);
     var pending = 3;
     var one = function (ok) {
-      if (mine !== token || (guarded && root.getAttribute('data-pc-flow') !== 'loading')) return;
-      if (guarded && !ok) return fail('configuration image failed to load or decode');
+      if (mine !== token || root.getAttribute('data-pc-flow') !== 'loading') return;
+      if (!ok) return fail('configuration image failed to load or decode');
       if (--pending === 0) {
         try { commit(c); } catch (e) { fail('configuration update failed'); throw e; }
       }
     };
     [[ui.shade, c.shade], [ui.inside, c.model.inside], [ui.led, c.model.led]].forEach(function (layer) {
       whenReady(layer[0], layer[1], function (ok) {
-        if (guarded && !ok) return one(false);
+        if (!ok) return one(false);
         whenDecoded(layer[0], layer[1], one);
       });
     });
@@ -370,7 +362,7 @@
     next.set('color', state.color);
     next.set('finish', state.finish);
     history.replaceState(null, '', location.pathname + '?' + next.toString() + location.hash);
-    if (guarded && !flow.ready(2)) return;
+    if (!flow.ready(2)) return;
     root.classList.add('pc-ready');
     setBusy(false);
     reveal();
