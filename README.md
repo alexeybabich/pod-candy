@@ -212,6 +212,8 @@ Swatches use a 4 px gap on both axes. Paint tabs use `clamp(0.875rem, 1.875vw, 1
 
 Tab focuses the selected swatch. Right/Down and Left/Up move to the next and previous visible colors, wrapping within the current paint type. The selected swatch scrolls into view. Tab continues to Matte.
 
+All three paint categories share one swatch treatment. Figma `express_swatch` variants share the `Swatch gradient` paint style; Webflow places the corresponding native linear gradient (135°, white 16% at 0%, white 12% at 49%, transparent white at 50%, black 14% at 100%) on `.express_swatch-color` above its CMS-bound background color. The gradient is a UI treatment, not a literal representation of the individual paint finishes. No per-category gradient, noise or custom script is needed.
+
 The Matte switch restores its state from the validated `finish` URL parameter. `express.js` synchronizes the checkbox, `is-on`, `aria-checked` and Webflow's `w--redirected-checked` visual class, including reconciliation after the native change event. The native focus class is untouched.
 
 The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
