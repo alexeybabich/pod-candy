@@ -79,7 +79,7 @@
   }
 
   // A custom design with no starting point: the base model, unpainted, as a clear case.
-  // Same render layers as Paint Express, with a transparent fill.
+  // Same render layers as Paint Express, with a neutral white fill.
   function clear() {
     var model = models[firstModel];
     var finish = finishes.gloss;
@@ -88,7 +88,7 @@
     if (!model || !finish || !paint) return null;
     return {
       model: model, finish: finish, paint: paint,
-      color: { name: 'Clear case', slug: 'clear', hex: 'transparent' },
+      color: { name: 'Clear case', slug: 'clear', hex: '#ffffff' },
       shade: renders[[model.slug, paint.slug, finish.slug].join('|')] || ''
     };
   }
