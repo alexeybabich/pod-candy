@@ -336,7 +336,10 @@
 
     var matte = state.finish === 'matte';
     if (finishInput) finishInput.checked = matte;
-    if (finishVisual) finishVisual.classList.toggle('is-on', matte);
+    if (finishVisual) {
+      finishVisual.classList.toggle('is-on', matte);
+      finishVisual.classList.toggle('w--redirected-checked', matte);
+    }
     if (ui.finish) ui.finish.setAttribute('aria-checked', matte ? 'true' : 'false');
 
     if (ui.model) ui.model.value = state.model;
@@ -448,6 +451,11 @@
 
   if (finishInput) {
     finishInput.addEventListener('change', function () {
+      // Webflow's delegated checkbox handler may run after this listener.
+      // Reconcile its visual class after the change event has finished bubbling.
+      if (finishVisual) setTimeout(function () {
+        finishVisual.classList.toggle('w--redirected-checked', state.finish === 'matte');
+      }, 0);
       if (busy) { finishInput.checked = state.finish === 'matte'; return; }
       state.finish = finishInput.checked ? 'matte' : 'gloss';
       render();
