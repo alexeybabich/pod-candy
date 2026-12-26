@@ -102,6 +102,7 @@ Shared CSS lives in the **Global / Styles** component, present on every page and
 - **Express CSS**: a local Embed inside `section_express` contains the Matte-switch keyboard focus and model-select-specific native fallback and chevron styling.
 - **Global / Navbar**: structure, native styles and the small local script that resets and closes the mobile popover; no CSS Embed.
 - **Page head**: critical first-frame loading-state styles, when required. Other page or section-specific CSS stays in its local Embed; script-generated CSS remains with the relevant feature in GitHub / Webflow Cloud.
+- **Home small Custom work tiles**: the page-head rule is a one-off first-frame layout exception, scoped to `.custom-teaser_grid-column .photoset-card_title`. It borrows 0.5rem from the right inset and uses a 0.25rem arrow gap. At widths ≤479px it borrows 1.25rem and hides the decorative hover arrow, so that it does not reserve title width. Natural wrapping remains enabled; the featured tile, meta and Gallery are untouched. Figma: component set `photoset-card_component` description.
 
 Finsweet Attributes v2 (one script, `@finsweet/attributes@2` with `fs-list`, in the page `<head>`) handles three
 things, all set up with attributes in the Designer; no code for them lives here: Gallery pagination (List Load),
