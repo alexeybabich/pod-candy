@@ -552,6 +552,8 @@ Express reads everything from the CMS, so most additions need no code and no Des
 3. Fill *ARIA Label Gloss* and *ARIA Label Matte* with the color name, paint type and finish, e.g. “Ruby — Metallic Gloss” and “Ruby — Metallic Matte”. Update both labels when renaming the color or changing its paint type.
 4. Publish. Check the swatch order in Express and the two links in Home → Lineup. Each of the six link templates binds its `aria-label` to the matching finish field in Colors. The images are decorative.
 
+**Lineup image loading:** all 18 `lineup_layer` image elements in the six CMS templates use native Eager loading (no high fetch priority or preload JavaScript added). The rendered 108 cards reuse eight original layer assets; responsive variants may be requested. This prevents unloaded color/lighting layers from flashing during rapid horizontal scrolling. Staging manual tests on desktop/mobile, including 3G, were accepted on 27 December 2026; one mobile PageSpeed Insights lab run reported Performance 99, Accessibility 100, Best Practices 100. This is a single lab result, not a field-data claim.
+
 ### New model — CMS only
 1. **Models** → new item: *Name*, *Slug*, *Base Price USD*, *Inside Render*, *LED Render*.
 2. **Renders** → one item per paint type × finish for this model (6 today), each with its transparent shading layer in *Image*.
