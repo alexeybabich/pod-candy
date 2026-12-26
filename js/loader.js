@@ -21,11 +21,85 @@
   var DEV = 'http://localhost:5173';
   var KEY = 'pc-dev';
 
+  // New order flows opt in from a synchronous page-head snippet. Legacy pages
+  // retain their existing behavior until their markup and scripts are migrated.
+  var root = document.documentElement;
+  var guarded = root.hasAttribute('data-pc-flow');
+  var flowTimer;
+  var FLOW_TIMEOUT = 60000;
+  function flowActions() {
+    return Array.prototype.slice.call(document.querySelectorAll('[data-pc-flow-action]'));
+  }
+  function disableActions() {
+    flowActions().forEach(function (a) {
+      a.removeAttribute('href');
+      a.setAttribute('aria-disabled', 'true');
+      a.setAttribute('tabindex', '-1');
+    });
+  }
+  function fail(reason) {
+    clearTimeout(flowTimer);
+    disableActions();
+    root.setAttribute('data-pc-flow', 'error');
+    root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
+    console.warn('[pod-candy] order flow unavailable: ' + reason);
+    return false;
+  }
+  function lock() {
+    if (root.getAttribute('data-pc-flow') === 'error') return false;
+    clearTimeout(flowTimer);
+    root.setAttribute('data-pc-flow', 'loading');
+    disableActions();
+    flowTimer = setTimeout(function () { fail('initialization timed out'); }, FLOW_TIMEOUT);
+    return true;
+  }
+  function ready(expectedActions) {
+    if (root.getAttribute('data-pc-flow') === 'error') { disableActions(); return false; }
+    if (root.getAttribute('data-pc-flow') !== 'loading') return false;
+    var actions = flowActions();
+    if (!Number.isInteger(expectedActions) || actions.length !== expectedActions) {
+      return fail('unexpected number of order actions');
+    }
+    // The page must validate its CMS data and set each destination before
+    // calling ready(). Reject empty, placeholder and cross-origin links too.
+    var valid = actions.every(function (a) {
+      var href = a.getAttribute('href');
+      if (a.tagName !== 'A' || !href || href.trim().charAt(0) === '#') return false;
+      try {
+        var url = new URL(href, location.origin);
+        return url.origin === location.origin && /^https?:$/.test(url.protocol);
+      } catch (e) { return false; }
+    });
+    if (!valid) return fail('missing or invalid order action');
+    clearTimeout(flowTimer);
+    actions.forEach(function (a) {
+      a.removeAttribute('aria-disabled');
+      a.removeAttribute('tabindex');
+    });
+    root.setAttribute('data-pc-flow', 'ready');
+    root.classList.remove('pc-wait', 'pc-loading');
+    return true;
+  }
+  if (guarded) {
+    window.PodCandy = window.PodCandy || {};
+    window.PodCandy.flow = { lock: lock, ready: ready, fail: fail };
+    // The markup itself must be safe even before this loader executes.
+    document.addEventListener('click', function (event) {
+      var action = event.target.closest && event.target.closest('[data-pc-flow-action]');
+      if (action && root.getAttribute('data-pc-flow') !== 'ready') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    if (!lock()) return;
+  }
+
   var current = document.currentScript;
   var entries = (current && current.getAttribute('data-pc-entry') || '')
     .split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   if (!entries.length) {
-    console.warn('[pod-candy] loader: missing data-pc-entry');
+    if (guarded) fail('missing data-pc-entry');
+    else console.warn('[pod-candy] loader: missing data-pc-entry');
     return;
   }
 
@@ -39,10 +113,10 @@
     dev = flag === '1';
   }
 
-  // If the page scripts can't load, show whatever a page hid while waiting
-  // for them (see the <head> snippets in README).
+  // Migrated order flows fail closed. Keep the legacy behavior only for pages
+  // not yet migrated, including the non-order Home lineup.
   function giveUp(name) {
-    var root = document.documentElement;
+    if (guarded) return fail('could not load ' + name + '.js');
     root.classList.remove('pc-wait', 'pc-from', 'pc-loading');
     root.classList.add('pc-ready');
     console.warn('[pod-candy] could not load ' + name + '.js');
@@ -61,6 +135,7 @@
   if (dev) console.info('[pod-candy] dev mode: loading ' + entries.join(', ') + ' from ' + DEV + ' (turn off with ?pc-dev=0)');
 
   function next(i) {
+    if (guarded && root.getAttribute('data-pc-flow') === 'error') return;
     if (i >= entries.length) return;
     var name = entries[i];
     load(base, base === DEV, name, function () { next(i + 1); }, function () {
