@@ -115,7 +115,7 @@ Loading skeletons alone do not protect a transaction. The shared fail-closed con
 - **Ready:** the page validates the source and CMS data, calculates the correct amount and assigns each intended URL. It calls `PodCandy.flow.ready(expectedActionCount)` only after completing those updates. The helper verifies the action count and rejects absent, placeholder and cross-origin destinations, then removes the initial disabled attributes. Page-specific validation remains mandatory. `flow.lock()` disables and clears destinations again before a new dependent selection is processed.
 - **Error:** `PodCandy.flow.fail(reason)` clears destinations, disables actions, and sets `data-pc-flow="error"`. The custom global styles hide `data-pc-flow-content` and display `data-pc-flow-error` (a page-provided, accessible error message with reload/retry). The loader also invokes this path on a failed dependent script or a 60-second readiness timeout. Errors are terminal until reload; late completion cannot re-enable actions. The page-head bootstrap must also handle failure of the loader itself, before this helper is available.
 
-Only pages explicitly migrated to this contract opt in. Existing pages still use the legacy loader path until migrated individually (Express, Gallery Template, Custom, Checkout, Confirmation). Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
+Only pages explicitly migrated to this contract opt in. Express is migrated in the Webflow draft and its page script. Gallery Template, Custom, Checkout and Confirmation still use the legacy loader path until individually migrated. Home Lineup remains unchanged. Do not treat this infrastructure change as completion of the regression fix; each migrated page must remove unsafe static links and default-order fallbacks, add the error state and verify its own readiness. Petrol is an intentional Express initial selection only, never a substitute for missing order data.
 
 ### Loading skeletons (site-wide)
 
@@ -160,7 +160,7 @@ This inline snippet keeps them from flashing:
 
 - the **preview, name, spec and price** are skeletons (see above) on every visit until the selected combination is rendered with all its layers.
 
-It must be inline in `<head>` so it applies before the first paint. A wrong combination or price is never shown; everything is revealed early only if the script fails to load (`loader.js`) or throws (`express.js`).
+The bootstrap must be inline in `<head>` so it applies before first paint. The Express stage has `data-pc-flow-content`; a native supporting-text error block (`data-pc-flow-error`, `role="alert"`) sits beside it within the same container and asks the visitor to reload. Both action links have no configured static destination, `data-pc-flow-action`, `aria-disabled="true"` and `tabindex="-1"`. `express.js` validates the selected CMS records and prices, waits for all three images to load and decode, constructs the two explicit routes (`/checkout` and `/custom`), then calls `flow.ready(2)`. Every selection change locks both links again. Invalid explicit parameters, incomplete CMS data, image failure, script failure and readiness timeout fail closed instead of revealing a substitute configuration. Missing URL fields alone use the normal Express defaults.
 
 ```html
 <!-- Express → Page Settings → Inside <head> -->
@@ -171,7 +171,32 @@ It must be inline in `<head>` so it applies before the first paint. A wrong comb
     pointer-events: none; opacity: .5; transition: opacity .2s ease .15s;
   }
 </style>
-<script>document.documentElement.classList.add('pc-wait', 'pc-loading');</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  root.setAttribute('data-pc-flow', 'loading');
+  root.classList.add('pc-wait', 'pc-loading');
+  function loaderFailed() {
+    if (root.getAttribute('data-pc-flow') !== 'loading') return;
+    if (window.PodCandy && window.PodCandy.flow) {
+      window.PodCandy.flow.fail('loader unavailable');
+    } else {
+      root.setAttribute('data-pc-flow', 'error');
+      root.classList.remove('pc-wait', 'pc-loading', 'pc-ready');
+    }
+  }
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.matches && e.target.matches('script[data-pc-entry]')) loaderFailed();
+  }, true);
+  setTimeout(function () {
+    if (!window.PodCandy || !window.PodCandy.flow) loaderFailed();
+  }, 60000);
+})();
+</script>
+<noscript><style>
+  html [data-pc-flow-content] { display: none !important; }
+  html [data-pc-flow-error] { display: block !important; }
+</style></noscript>
 ```
 
 The two preload hints let the browser fetch the loader and configurator in parallel while parsing Express. Only the deferred footer loader starts the configurator. Keep the URLs identical to the production requests. In local development, the production express.js preload can go unused.
