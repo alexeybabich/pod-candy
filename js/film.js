@@ -16,20 +16,28 @@
   } catch (_) {}
   var previousFocus = null;
   var playing = false;
-  var bufferTimer = null;
   var fallbackTimer = null;
   var attempt = 0;
-  var starting = false;
-  var minBuffer = 4;
   var loader = document.createElement('div');
   loader.className = 'craft_loader';
   loader.setAttribute('role', 'status');
   loader.setAttribute('aria-label', 'Loading film');
   loader.hidden = true;
   modal.appendChild(loader);
-  var fallback = document.createElement('a');
+  // Reuse the actual Webflow CTA and arrow already present in The Craft.
+  var youtube = document.querySelector('a.craft_youtube');
+  var fallback = youtube ? youtube.cloneNode(true) : document.createElement('a');
   fallback.href = trigger.href;
-  fallback.textContent = 'Watch on YouTube';
+  fallback.removeAttribute('id');
+  fallback.classList.add('craft_youtube');
+  fallback.setAttribute('data-pc', 'film-fallback');
+  var fallbackLabel = fallback.querySelector('.craft_action-label');
+  if (!fallbackLabel) {
+    fallbackLabel = document.createElement('span');
+    fallbackLabel.className = 'craft_action-label';
+    fallback.prepend(fallbackLabel);
+  }
+  fallbackLabel.textContent = 'Watch on YouTube';
   fallback.hidden = true;
   modal.appendChild(fallback);
   function setState(state) {
@@ -37,58 +45,39 @@
     loader.hidden = state !== 'loading';
   }
   function stopTimers() {
-    clearInterval(bufferTimer);
     clearTimeout(fallbackTimer);
-    bufferTimer = fallbackTimer = null;
+    fallbackTimer = null;
   }
-  function checkBuffer() {
-    if (!playing || !modal.open || starting || video.readyState < 2) return;
-    var target = Number.isFinite(video.duration) ? Math.min(minBuffer, Math.max(0, video.duration - 0.1)) : minBuffer;
-    var buffered = video.buffered;
-    for (var i = 0; i < buffered.length; i++) {
-      if (buffered.start(i) <= 0.25 && buffered.end(i) >= target) {
-        var currentAttempt = attempt;
-        starting = true;
-        stopTimers();
-        fallback.hidden = true;
-        // Start from the first frame only after a continuous initial buffer exists.
-        function showVideo() {
-          if (!playing || !modal.open || currentAttempt !== attempt) return;
-          clearTimeout(fallbackTimer);
-          fallbackTimer = null;
-          setState('ready');
-        }
-        // A pending autoplay promise must never leave the loader on indefinitely.
-        fallbackTimer = setTimeout(showVideo, 5000);
-        var promise = video.play();
-        if (promise && typeof promise.then === 'function') {
-          promise.then(showVideo).catch(function () {
-            // Safari and other autoplay policies may require a second gesture.
-            // The buffered video and its native Play control remain accessible.
-            showVideo();
-          });
-        } else showVideo();
-        return;
-      }
-    }
+  function showVideo() {
+    if (!playing || !modal.open) return;
+    stopTimers();
+    fallback.hidden = true;
+    setState('ready');
   }
   function loadFilm() {
     stopTimers();
-    starting = false;
     setState('loading');
     fallback.hidden = true;
-    video.preload = 'auto';
+    var currentAttempt = attempt;
     video.src = src;
-    video.load();
-    bufferTimer = setInterval(checkBuffer, 150);
-    // Do not force premature playback on very slow connections; offer escape.
+    // Let the native browser player decide when enough data is ready.
+    // Calling play synchronously on click also preserves the user gesture.
     fallbackTimer = setTimeout(function () {
-      if (playing && modal.open && !starting) fallback.hidden = false;
-    }, 20000);
+      if (playing && modal.open && currentAttempt === attempt) fallback.hidden = false;
+    }, 5000);
+    var promise = video.play();
+    if (promise && typeof promise.then === 'function') {
+      promise.then(function () {
+        if (currentAttempt === attempt) showVideo();
+      }).catch(function () {
+        if (!playing || !modal.open || currentAttempt !== attempt) return;
+        // If autoplay is blocked, reveal the native Play control.
+        // A media error is handled separately below.
+        if (!video.error) showVideo();
+      });
+    }
   }
-  ['progress', 'loadeddata', 'canplay', 'durationchange'].forEach(function (eventName) {
-    video.addEventListener(eventName, checkBuffer);
-  });
+  video.addEventListener('playing', showVideo);
   trigger.setAttribute('aria-haspopup', 'dialog');
   setState('idle');
   trigger.addEventListener('click', function (event) {
@@ -112,7 +101,6 @@
     playing = false;
     attempt++;
     stopTimers();
-    starting = false;
     video.pause();
     video.preload = 'none';
     video.removeAttribute('src');

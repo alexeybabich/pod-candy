@@ -166,11 +166,18 @@ html:has(.craft_modal[open]) {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
-.craft_modal > a:not([hidden]) {
+.craft_modal > [data-pc="film-fallback"][hidden] {
+  display: none !important;
+}
+
+.craft_modal > [data-pc="film-fallback"]:not([hidden]) {
   position: absolute;
   bottom: 2.5rem;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  white-space: nowrap;
   z-index: 2;
   color: #f4f2ee;
 }
