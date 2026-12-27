@@ -1,4 +1,4 @@
-/* Pod Candy — Home Hero (29.3.13), scoped layout + progressive enhancement. */
+/* Pod Candy — Home Hero (29.3.14), scoped layout + progressive enhancement. */
 .section_hero {
   overflow: visible;
 }
@@ -318,6 +318,18 @@
     --pc-case-top: -29.5%;
     --pc-hero-shift: calc(var(--pc-scroll-travel,0px) * var(--pc-lid-progress,0));
     --pc-loader-top: calc(var(--pc-case-top) + 123.76cqw);
+  }
+  /* Keep the loading/ready media swap independent from the page's scroll anchor.
+     The renderer must occupy exactly the same box before and after SVG insertion. */
+  .section_hero .hero_visual { overflow-anchor: none; }
+  .section_hero #pc-hero-case {
+    height: calc(var(--pc-case-width) * 16 / 9);
+    overflow: clip;
+  }
+  .section_hero .hero_case-hit[hidden] {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
   }
   /* The stationary track clips the original Hpx viewport, while its extra
      travel lets the entire visual stick natively without scroll listeners. */

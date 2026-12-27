@@ -24,7 +24,7 @@ function harness({desktop=true,mobile=!desktop,reduced=false,y=0,hovered=false}=
     requestAnimationFrame(fn){pending.set(++counter,fn);return counter;},cancelAnimationFrame(n){pending.delete(n)}};
   vm.runInNewContext(source,ctx);
   const flush=()=>{const q=[...pending.values()];pending.clear();clock+=16;q.forEach(fn=>fn(clock));};
-  return {el,button,attrs,scrolls,trackAttrs,trackStyle,winEvents,fire:(k,e={})=>events[k](e),flush,get frame(){return frame},get tween(){return tween},get shift(){return shift},
+  return {el,button,attrs,scrolls,trackAttrs,trackStyle,winEvents,userScroll(y){w.scrollY=y},get y(){return w.scrollY},fire:(k,e={})=>events[k](e),flush,get frame(){return frame},get tween(){return tween},get shift(){return shift},
     expireCue(){for(const [id,t] of timers){if(t.ms===650){timers.delete(id);t.fn();}}},
     expireLoading(){for(const [id,t] of timers){if(t.ms===30000){timers.delete(id);t.fn();}}},
     reveal(){for(const [id,t] of timers){if(t.ms===170){timers.delete(id);t.fn();}}},
@@ -46,6 +46,7 @@ d.fire('pointerleave');d.finish();assert.equal(d.frame,31);
 d.fire('focus');d.finish();assert.equal(d.frame,17);d.fire('blur');d.finish();assert.equal(d.frame,31);
 d.fire('pointerenter',{pointerType:'mouse'});d.finish();assert.equal(d.frame,17);
 d.fire('keydown',{key:' ',preventDefault(){}});d.fire('click');d.finish();assert.equal(d.frame,1);assert.equal(d.attrs['aria-expanded'],'false');assert.equal(d.attrs['aria-label'],'Open AirPods case');d.fire('pointerenter',{pointerType:'mouse'});d.finish();assert.equal(d.frame,7);d.fire('pointerleave');d.finish();assert.equal(d.frame,1);
+let scrolling=harness({desktop:false});scrolling.userScroll(380);scrolling.ready(true);assert.equal(scrolling.y,380);scrolling.userScroll(550);scrolling.reveal();scrolling.finish();assert.equal(scrolling.y,550);assert.deepEqual(scrolling.scrolls,[]);
 let t=harness({desktop:false});t.ready();t.finish();assert.equal(t.frame,3);assert.equal(t.scrolls.length,0);t.fire('pointerenter',{pointerType:'touch'});assert.equal(t.el.dataset.pcCueSeen,undefined);
 t.fire('click');assert.equal(t.el.dataset.pcCueSeen,'true');assert.deepEqual(t.scrolls,[24]);t.flush();t.finish();assert.equal(t.frame,31);assert.equal(t.shift,'1');assert.equal(t.trackStyle['--pc-scroll-travel'],'24px');assert.equal(t.trackStyle['--pc-sticky-top'],'300px');assert.equal(t.winEvents.scroll,undefined);
 t.fire('pointerenter',{pointerType:'touch'});assert.equal(t.frame,31);t.fire('click');assert.deepEqual(t.scrolls,[24]);t.finish();assert.equal(t.frame,1);assert.equal(t.shift,'0');assert.equal(t.el.dataset.pcActivated,'true');t.flush();assert.deepEqual(t.scrolls,[24,0]);assert.equal(t.winEvents.scroll,undefined);
