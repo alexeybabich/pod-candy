@@ -1,6 +1,6 @@
 /*
- * Pod Candy — Look page photo lightbox
- * Page: Gallery Template (/looks/*)
+ * Pod Candy - Photo lightbox and film modal
+ * Pages: Gallery Template (/looks/*), Home (/)
  *
  * Restyles Webflow's native Lightbox (w-lightbox-*) to match the brand design:
  * - no thumbnail strip
@@ -12,6 +12,15 @@
    when the lightbox opens and Webflow hides the scrollbar */
 html {
   scrollbar-gutter: stable;
+}
+
+/* Home uses its native dialog rather than the Webflow photo runtime. */
+html:has(.craft_modal) {
+  scrollbar-gutter: auto;
+}
+
+html:has(.craft_modal[open]) {
+  overflow: hidden;
 }
 
 /* Hide the thumbnail strip */
@@ -59,7 +68,8 @@ html {
 /* Shared look for close and arrows: 48px circle, 1px outline */
 .w-lightbox-close,
 .w-lightbox-left,
-.w-lightbox-right {
+.w-lightbox-right,
+.craft_modal-close {
   width: 3rem;
   height: 3rem;
   border: 1px solid rgba(255, 255, 255, 0.4);
@@ -73,16 +83,63 @@ html {
 
 .w-lightbox-close:hover,
 .w-lightbox-left:hover,
-.w-lightbox-right:hover {
+.w-lightbox-right:hover,
+.craft_modal-close:hover {
   border-color: #f4f2ee;
 }
 
 /* Close: top right, 40px from the edges */
-.w-lightbox-close {
+.w-lightbox-close,
+.craft_modal-close {
   top: 2.5rem;
   right: 2.5rem;
   padding: 0;
   background-size: 0.75rem;
+}
+
+/* Film: native dialog must keep its default hidden state until showModal(). */
+.craft_modal[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.craft_modal::backdrop {
+  background: #000;
+}
+
+.craft_modal .craft_video {
+  width: min(100vw, calc(100dvh * 16 / 9));
+}
+
+/* Same 12px cross as the gallery, without relying on Webflow runtime classes. */
+.craft_modal-close::before,
+.craft_modal-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.75rem;
+  height: 1px;
+  background: #f4f2ee;
+  pointer-events: none;
+}
+
+.craft_modal-close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.craft_modal-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.craft_modal > a:not([hidden]) {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: #f4f2ee;
 }
 
 /* Arrows: vertically centred, 40px from the edges */
@@ -111,7 +168,8 @@ html {
 
 /* Small screens: tighter edges */
 @media screen and (max-width: 767px) {
-  .w-lightbox-close {
+  .w-lightbox-close,
+  .craft_modal-close {
     top: 1rem;
     right: 1rem;
   }

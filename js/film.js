@@ -39,9 +39,8 @@
   });
   close.addEventListener('click', function () { modal.close(); });
   modal.addEventListener('click', function (event) {
-    if (event.target !== modal) return;
-    var rect = modal.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+    // The full-viewport dialog itself is now the backdrop around the video.
+    if (event.target === modal) modal.close();
   });
   modal.addEventListener('close', function () {
     playing = false;
