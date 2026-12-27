@@ -168,6 +168,11 @@ The bootstrap must be inline in `<head>` so it applies before first paint. The E
 <link rel="preload" as="script" href="https://pod-candy.webflow.io/code/js/loader.js">
 <link rel="preload" as="script" href="https://pod-candy.webflow.io/code/js/express.js">
 <style>
+  /* Prevent the native scrollbar flashing before the custom rail initializes. */
+  .pc-wait [data-pc="palette"] { scrollbar-width: none; }
+  @media (forced-colors: active) {
+    .pc-wait [data-pc="palette"] { scrollbar-width: auto; }
+  }
   .pc-loading :is([data-pc="swatch"], [data-pc="paint-tab"], [data-pc="model"], [data-pc="finish"], [data-pc="order"], [data-pc="customize"]) {
     pointer-events: none; opacity: .5; transition: opacity .2s ease .15s;
   }
@@ -216,7 +221,7 @@ All three paint categories share one swatch treatment. Figma `express_swatch` va
 
 The Matte switch restores its state from the validated `finish` URL parameter. `express.js` synchronizes the checkbox, `is-on`, `aria-checked` and Webflow's `w--redirected-checked` visual class, including reconciliation after the native change event. The native focus class is untouched.
 
-The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
+The palette keeps three rows and native scrolling. When swatches overflow, `js/express.js` draws a draggable rail outside the clipped tab content. The 2 px rail sits 10 px from the palette. Track and thumb use white at 12% and 40%. ResizeObserver updates the rail when the grid wraps or a tab opens. Forced colors and unsupported browsers keep native scrollbars. Express page-head CSS hides the native scrollbar during `pc-wait` only, without disabling overflow; the existing `has-rail` state takes over after initialization. The native scrollbar returns when readiness ends without a custom rail or the loader fails. Forced colors opt out of the first-paint hiding rule. Verify a cold reload around 1000 px after publication. See the [overflow spec](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2591-3719).
 
 On desktop, `.express_summary-column` has a 14rem minimum. Order Now fills the available width up to 15rem. The swatches and preview retain their 233 px and 439 px minima.
 
