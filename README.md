@@ -215,7 +215,7 @@ and locked (`pc-loading`); the dimming starts after 150 ms, so cached switches d
 
 Swatches use a 4 px gap on both axes. Paint tabs use `clamp(0.875rem, 1.875vw, 1.5rem)`. The Figma `Express/paint-tab-gap` variable records reference values for the 1920, 834 and 393 px frames (24, 15.64 and 14 px). The shared picker inherits the Layout mode of its frame.
 
-Tab focuses the selected swatch. Right/Down and Left/Up move to the next and previous visible colors, wrapping within the current paint type. The selected swatch scrolls into view. Tab continues to Matte.
+Tab focuses the selected swatch. Right/Down and Left/Up move to the next and previous visible colors, wrapping within the current paint type. The selected swatch scrolls into view. Tab continues to Matte. When entering Express via a Lineup deep link, the selected paint tab is activated through native Webflow Tabs without moving keyboard focus. `openPaintTab` restores previous focus (or blurs only the automatically focused tab if the page had no focused control). Already-selected tabs do not receive a synthetic click. Manual tab activation and keyboard focus styling are unchanged.
 
 All three paint categories share one swatch treatment. Figma `express_swatch` variants share the `Swatch gradient` paint style; Webflow places the corresponding native linear gradient (135°, white 16% at 0%, white 12% at 49%, transparent white at 50%, black 14% at 100%) on `.express_swatch-color` above its CMS-bound background color. The gradient is a UI treatment, not a literal representation of the individual paint finishes. No per-category gradient, noise or custom script is needed.
 

@@ -384,7 +384,18 @@
   // Show the tab of the selected color's paint (native Webflow Tabs)
   function openPaintTab(paint) {
     var tab = $('[data-pc="paint-tab"][data-pc-paint="' + paint + '"]');
-    if (tab && !tab.classList.contains('w--current')) tab.click();
+    if (!tab || tab.classList.contains('w--current')) return;
+    var previousFocus = document.activeElement;
+    tab.click();
+    // Native Tabs focus the selected tab even for a programmatic deep-link click.
+    // Keep any real focus the visitor had; otherwise return to the normal page entry state.
+    if (document.activeElement === tab && previousFocus !== tab) {
+      if (previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement &&
+          previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
+      if (document.activeElement === tab) tab.blur();
+    }
   }
 
   // ---- Controls -------------------------------------------------------------
