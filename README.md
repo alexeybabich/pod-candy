@@ -668,7 +668,7 @@ Changes to Home, fonts or CMS copy require fresh exports of the affected preview
 
 ### Section spacing
 
-In Craft, keep 24 px between the step number and the heading. The heading and description share a `craft_step-content` wrapper with a 16 px gap. Leave 32 px between steps.
+In Craft, keep 24 px between the step number and the craft_step-body wrapper. The heading and description share a `craft_step-content` wrapper with a 16 px gap. Leave 32 px between steps.
 
 On Express, keep 3rem below the configurator at all breakpoints. Good to know adds the responsive small section padding, giving a combined gap of 96 / 88 / 80 px on desktop / tablet / mobile. In Figma, `express_layout` uses `Spacing/large` for the fixed part.
 
@@ -722,3 +722,7 @@ Web delivery optimization: replace the original 8.07 MB master with a 3.29 MB co
 ### Open issue: Webflow Cloud MP4 delivery
 
 Observed 27 December 2026 on the superseded web encode (before the FFmpeg replacement): the 2,072,671-byte, 1280 x 720 fragmented MP4 already has its moov metadata at byte 36 (before all mdat fragments). A request with Range: bytes=0-31 to the public /code/media/pod-candy-the-craft.mp4 endpoint returned HTTP 200 OK, Content-Length: 2072671, no Content-Range or Accept-Ranges header, Cache-Control: private, no-cache and CF-Cache-Status: BYPASS. Only 344,596 bytes arrived within the 10-second measurement timeout. This is one observation from the test environment, not a proven platform-wide defect. Reproduce with a direct browser Network capture and a repeat Range request; note actual connection, TTFB, request/response headers and transfer time. Cloud delivery performance remains an open issue; consider a Webflow forum report after verification. No forum post has been submitted.
+
+### Craft process thumbnails
+
+Home's Paint, Lacquer and Polish highlights use three actual film frames as native Webflow Image elements (1280 x 720 WebP; 180,514 bytes total). `craft_step-body` wraps each thumbnail and the original `craft_step-content`. Desktop and tablet use a vertical body, full-width 16:9 thumbnails above the copy, a 1rem gap and Radius/medium (0.375rem). At 767px and below, the body uses row-reverse with text left and a 4:3 crop on the right (40% width, max 10rem); the text can shrink and wrap. Existing step number, border, section spacing, heading and copy are unchanged. The images are decorative with lazy loading; no custom CSS, JS or video prefetch was added. The three Figma Craft variants match the native Webflow structure. Verify the published layout at 320/375px, tablet and desktop before release. On 27 December 2026 Alexey confirmed the published film plays smoothly on repeat playback; first playback may buffer on a slow connection. Cloud delivery remains a separate open issue.
