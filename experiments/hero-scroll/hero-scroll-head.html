@@ -1,0 +1,8 @@
+<!-- Hero mobile: early horizontal overflow guard, without creating a scroll container. -->
+<style>
+@media (max-width:767px) and (orientation:portrait), (max-width:479px) {
+  html .section_hero { max-width:100%; overflow-x:clip; overflow-y:visible; }
+  html .section_hero .hero_content { min-width:0; }
+  html .section_hero .hero_visual { width:100%; min-width:0; max-width:26.5rem; }
+}
+</style>
