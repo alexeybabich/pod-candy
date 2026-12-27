@@ -1,0 +1,43 @@
+/* Shared Pod Candy preloader. Figma component: preloader (3377:3484).
+   Inline in Webflow Site Settings > Custom Code > Head.
+   Host selectors adapt native, film and Hero loaders without changing lifecycle. */
+:root {
+  --pc-preloader-size: 2rem;
+  --pc-preloader-stroke: 2px;
+  --pc-preloader-duration: 1.4s;
+}
+.preloader,
+.craft_modal .craft_loader,
+.w-lightbox-backdrop .w-lightbox-spinner,
+.section_hero .hero_visual[data-pc-state="loading"]::before {
+  box-sizing: border-box;
+  width: var(--pc-preloader-size);
+  height: var(--pc-preloader-size);
+  border: var(--pc-preloader-stroke) solid rgba(244, 242, 238, .20);
+  border-top-color: var(--theme--text-primary, #f4f2ee);
+  border-radius: 50%;
+  background: none;
+  filter: drop-shadow(0 0 3px rgba(244, 242, 238, .28));
+  animation: pc-preloader-spin var(--pc-preloader-duration) linear infinite;
+  pointer-events: none;
+}
+.w-lightbox-backdrop .w-lightbox-spinner {
+  margin: calc(var(--pc-preloader-size) / -2) 0 0 calc(var(--pc-preloader-size) / -2);
+}
+.section_hero .hero_visual[data-pc-state="loading"]::before {
+  --pc-preloader-size: 1rem;
+  --pc-preloader-stroke: 1px;
+  opacity: 0;
+  animation: pc-preloader-spin var(--pc-preloader-duration) linear infinite,
+             pc-preloader-show 0s .18s forwards;
+}
+@keyframes pc-preloader-spin { to { transform: rotate(360deg); } }
+@keyframes pc-preloader-show { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .preloader,
+  .craft_modal .craft_loader,
+  .w-lightbox-backdrop .w-lightbox-spinner { animation: none; }
+  .section_hero .hero_visual[data-pc-state="loading"]::before {
+    animation: pc-preloader-show 0s .18s forwards;
+  }
+}

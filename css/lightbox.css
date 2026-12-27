@@ -122,27 +122,11 @@ html:has(.craft_modal[open]) {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 2rem;
-  height: 2rem;
-  box-sizing: border-box;
-  margin: -1rem 0 0 -1rem;
-  border: 2px solid rgba(16, 128, 138, 0.2);
-  border-top-color: #10808a;
-  border-radius: 50%;
-  animation: craft-loader-spin 0.8s linear infinite;
-  pointer-events: none;
+  margin: calc(var(--pc-preloader-size, 2rem) / -2) 0 0 calc(var(--pc-preloader-size, 2rem) / -2);
 }
 
 .craft_loader[hidden] {
   display: none;
-}
-
-@keyframes craft-loader-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .craft_loader { animation: none; }
 }
 
 /* Same 12px cross as the gallery, without relying on Webflow runtime classes. */

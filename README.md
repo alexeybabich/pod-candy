@@ -118,6 +118,9 @@ Loading skeletons alone do not protect a transaction. The shared fail-closed con
 
 Express, Gallery Template, Custom, Checkout and Order Confirmation require this contract. Transitional permissive branches have been removed; the loader rejects an order entry if the page-head guard is missing. Home Lineup remains independent. Petrol is an intentional Express initial selection only, never a substitute for missing order data. Simulated DOM regression tests passed; final staging verification remains a release checkpoint.
 
+### Shared preloader (site-wide)
+
+Figma master component `preloader` (3377:3484) and `css/preloader.css` define one white loading-ring style. Paste the CSS inside a style block in Site Settings > Custom Code > Head, after the existing skeleton CSS; no extra network request. Standard 32px / 2px stroke for the film and native Gallery lightbox; compact 16px / 1px stroke for the Hero. Warm-white primary text token, 20% track, subtle white glow, 1.4s linear rotation and static reduced-motion appearance. Existing host selectors adapt the shared style, preserving the existing visibility, positioning, delay and accessibility behavior. Hero local embeds contain placement only; film local stylesheet contains placement and hidden state only. The order-form skeleton and preview breathing remain separate and unchanged. No browser-native video control styling.
 ### Loading skeletons (site-wide)
 
 On Checkout, `dest-text` uses a text skeleton to hide the default 24-hour estimate while the selected look loads. Order Confirmation additionally withholds its entire receipt until validation and visual readiness; no success message, dispatch or delivery label is visible early. Test a fresh Copper fade checkout on a slow connection for any visible Petrol defaults or incorrect timing.
