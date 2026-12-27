@@ -708,3 +708,11 @@ Keep the historical performance figures above as dated lab results; they do not 
 ## License
 
 [MIT](LICENSE) © 2026 Alexey Babich
+
+### The Craft film
+
+The published [Pod Candy — The Craft](https://youtu.be/ZANFqlXs6zo) is also served as a local MP4 at `/code/media/pod-candy-the-craft.mp4` (16:9, 1280 × 720, approximately 15 seconds of actual playback; YouTube displays 0:16). The Home Craft section retains its static poster. Its native Webflow Modal (`craft_modal`) contains a semantic HTML5 video (`craft_video`) and Close button (`craft_modal-close`). Styling is native Webflow; `js/film.js` is the progressive-enhancement controller.
+
+Home's existing deferred loader uses `data-pc-entry="lineup,film"`. The hooks are `data-pc="film-play"`, `film-modal`, `film-video`, and `film-close`. The trigger's normal href is the public YouTube film; without JavaScript it works as a link. The video has no src until activation, preload none, playsinline and native controls. A single click opens the modal and starts playback with sound; native controls remain available if play is blocked. Close, Escape and backdrop click stop playback, detach the source and restore focus. If media fails, a YouTube fallback appears. The controller also respects the loader's localhost dev mode.
+
+The desktop and mobile component variants in Figma specify this behavior and the displayed 0:16 duration. Local Chromium regression checks verified zero video requests before activation, one-click playback with sound, close/Escape, pause/unload and focus restoration at 1440 and 375 px. Webflow Designer markup is updated; verify live behavior, responsive modal styling, network requests and iOS Safari after staging publication.
