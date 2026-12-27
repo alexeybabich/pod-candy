@@ -1,4 +1,4 @@
-/* Pod Candy — production Home Hero controller (29.3.06). */
+/* Pod Candy — production Home Hero controller (29.3.13). */
 (function () {
   'use strict';
   const renderer = document.getElementById('pc-hero-case');
@@ -146,10 +146,13 @@ SOFTWARE.
   function moveToOpen() {
     animate(F.open, Math.max(.12,.6*Math.abs(F.open-frame)/(F.open-F.ready)), 'open', () => { if (opened) { opening = false; experiencedOpen = true; } });
   }
+  // The visual cue is acknowledged once per page view, independently of lid activation.
+  const acknowledgeCue = () => { el.dataset.pcCueSeen = 'true'; };
   const resting = () => (reduced.matches || el.dataset.pcActivated) ? 'ready' : 'unlatched';
   function toggle() {
     if (!active) return;
 
+    acknowledgeCue();
     el.dataset.pcActivated = 'true';
     clearTimeout(cueTimer);
     cancel();
@@ -209,6 +212,7 @@ SOFTWARE.
   }
   button.addEventListener('pointerenter', (e) => {
     hover = e.pointerType === 'mouse';
+    if (hover && active) acknowledgeCue();
     if (pointer.matches && hover) preview();
   });
   button.addEventListener('pointerleave', () => {
@@ -217,7 +221,7 @@ SOFTWARE.
   });
   button.addEventListener('focus', () => {
     keyboardFocus = button.matches(':focus-visible');
-    if (keyboardFocus) preview();
+    if (keyboardFocus) { acknowledgeCue(); preview(); }
   });
   button.addEventListener('blur', () => {
     const wasKeyboardFocus = keyboardFocus;
@@ -266,6 +270,7 @@ SOFTWARE.
         setState('ready');
         button.hidden = false;
         hover = pointer.matches && button.matches(':hover');
+        if (hover) acknowledgeCue();
         const fallback = el.querySelector('[data-pc="hero-fallback"]');
         if (fallback) fallback.setAttribute('aria-hidden','true');
         setOpen(false);

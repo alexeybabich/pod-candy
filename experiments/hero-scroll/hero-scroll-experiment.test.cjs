@@ -2,13 +2,13 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require('node:path').join(__dirname,'hero-scroll-experiment.js'),'utf8');
-function harness({desktop=true,mobile=!desktop,reduced=false,y=0}={}) {
+function harness({desktop=true,mobile=!desktop,reduced=false,y=0,hovered=false}={}) {
   let images=false, clock=0, counter=0, frame=0, tween, shift;
   const events={}, pending=new Map(), intervals=new Map(), timers=new Map(), attrs={}, scrolls=[], winEvents={};
   const content={setAttribute(){}}, fallback={setAttribute(){}};
   const trackAttrs={}, trackStyle={};
   const track={style:{setProperty(k,v){trackStyle[k]=v}},setAttribute(k,v){trackAttrs[k]=v},removeAttribute(k){delete trackAttrs[k]},hasAttribute(k){return k in trackAttrs},getBoundingClientRect(){return {top:300-w.scrollY}},appendChild(){}};
-  const button={hidden:false,type:'',className:'',setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,v)=>events[k]=v,matches:s=>s===':focus-visible'};
+  const button={hidden:false,type:'',className:'',setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,v)=>events[k]=v,matches:s=>s===':focus-visible'||(hovered&&s===':hover')};
   const el={appendChild(n){assert.equal(n,button)},parentNode:{insertBefore(){}},dataset:{},clientWidth:353,style:{setProperty(k,v){shift=v}},
     closest:()=>content,querySelector:()=>fallback,setAttribute:(k,v)=>attrs[k]=v,
     addEventListener:(k,v)=>events[k]=v,matches:()=>true};
@@ -37,8 +37,8 @@ let reveal=harness({desktop:false});reveal.ready(true);assert.equal(reveal.el.da
 let d=harness();
 assert.equal(d.el.dataset.pcState,'loading');d.fire('click');assert.equal(d.frame,0);
 d.ready();assert.equal(d.frame,1);assert.equal(d.button.hidden,false);assert.match(d.button.innerHTML, /viewBox="0 0 24 24"/);assert.equal(d.attrs['aria-label'],'Open AirPods case');d.expireLoading();assert.equal(d.el.dataset.pcState,'ready');
-d.finish();assert.equal(d.frame,3);assert.equal(d.el.dataset.pcActivated,undefined);d.fire('pointerenter',{pointerType:'mouse'});assert.equal(d.tween.o.frame,7);
-d.progress(4);const first=d.tween;d.fire('pointerleave');assert.equal(first.killed,true);d.finish();assert.equal(d.frame,3);
+d.finish();assert.equal(d.frame,3);assert.equal(d.el.dataset.pcActivated,undefined);assert.equal(d.el.dataset.pcCueSeen,undefined);d.fire('pointerenter',{pointerType:'mouse'});assert.equal(d.el.dataset.pcCueSeen,'true');assert.equal(d.tween.o.frame,7);
+d.progress(4);const first=d.tween;d.fire('pointerleave');assert.equal(first.killed,true);d.finish();assert.equal(d.frame,3);assert.equal(d.el.dataset.pcCueSeen,'true');assert.equal(d.el.dataset.pcActivated,undefined);
 d.fire('focus');d.finish();assert.equal(d.frame,7);d.fire('blur');d.finish();assert.equal(d.frame,3);
 d.fire('keydown',{key:'Enter',preventDefault(){}});d.fire('click');d.finish();assert.equal(d.frame,31);assert.equal(d.attrs['aria-expanded'],'true');assert.equal(d.attrs['aria-label'],'Close AirPods case');assert.equal(d.el.dataset.pcActivated,'true');
 d.fire('pointerenter',{pointerType:'mouse'});d.finish();assert.equal(d.frame,17);assert.equal(d.el.dataset.pcState,'open-hover');assert.equal(d.attrs['aria-expanded'],'true');
@@ -46,8 +46,8 @@ d.fire('pointerleave');d.finish();assert.equal(d.frame,31);
 d.fire('focus');d.finish();assert.equal(d.frame,17);d.fire('blur');d.finish();assert.equal(d.frame,31);
 d.fire('pointerenter',{pointerType:'mouse'});d.finish();assert.equal(d.frame,17);
 d.fire('keydown',{key:' ',preventDefault(){}});d.fire('click');d.finish();assert.equal(d.frame,1);assert.equal(d.attrs['aria-expanded'],'false');assert.equal(d.attrs['aria-label'],'Open AirPods case');d.fire('pointerenter',{pointerType:'mouse'});d.finish();assert.equal(d.frame,7);d.fire('pointerleave');d.finish();assert.equal(d.frame,1);
-let t=harness({desktop:false});t.ready();t.finish();assert.equal(t.frame,3);assert.equal(t.scrolls.length,0);
-t.fire('click');assert.deepEqual(t.scrolls,[24]);t.flush();t.finish();assert.equal(t.frame,31);assert.equal(t.shift,'1');assert.equal(t.trackStyle['--pc-scroll-travel'],'24px');assert.equal(t.trackStyle['--pc-sticky-top'],'300px');assert.equal(t.winEvents.scroll,undefined);
+let t=harness({desktop:false});t.ready();t.finish();assert.equal(t.frame,3);assert.equal(t.scrolls.length,0);t.fire('pointerenter',{pointerType:'touch'});assert.equal(t.el.dataset.pcCueSeen,undefined);
+t.fire('click');assert.equal(t.el.dataset.pcCueSeen,'true');assert.deepEqual(t.scrolls,[24]);t.flush();t.finish();assert.equal(t.frame,31);assert.equal(t.shift,'1');assert.equal(t.trackStyle['--pc-scroll-travel'],'24px');assert.equal(t.trackStyle['--pc-sticky-top'],'300px');assert.equal(t.winEvents.scroll,undefined);
 t.fire('pointerenter',{pointerType:'touch'});assert.equal(t.frame,31);t.fire('click');assert.deepEqual(t.scrolls,[24]);t.finish();assert.equal(t.frame,1);assert.equal(t.shift,'0');assert.equal(t.el.dataset.pcActivated,'true');t.flush();assert.deepEqual(t.scrolls,[24,0]);assert.equal(t.winEvents.scroll,undefined);
 let mid=harness({desktop:false,y:12});mid.ready();mid.finish();mid.fire('click');mid.flush();mid.finish();mid.fire('click');mid.finish();assert.deepEqual(mid.scrolls,[24,12]);
 let late=harness({desktop:false,y:240});late.ready();late.finish();late.fire('click');late.finish();assert.equal(late.frame,31);assert.equal(late.scrolls.length,0);late.fire('click');late.finish();assert.equal(late.scrolls.length,0);
@@ -60,4 +60,6 @@ cue.fire('click');cue.expireCue();assert.equal(cue.el.dataset.pcCueDismissed,und
 cue.fire('pointerenter',{pointerType:'mouse'});cue.finish();assert.equal(cue.frame,7);cue.fire('click');cue.finish();assert.equal(cue.frame,31);assert.equal(cue.el.dataset.pcCueDismissed,'true');
 t.expireCue();assert.equal(t.el.dataset.pcCueDismissed,'true');assert.equal(t.button.hidden,false);
 r.expireCue();assert.equal(r.el.dataset.pcCueDismissed,'true');
-console.log('PASS: loading timeout and recovery, readiness, reciprocal desktop hover/focus/keyboard, touch Unlatched, D3 forward reveal and return, tablet, reduced motion, cue dismissal and rapid reopen.');
+let keyCue=harness();keyCue.ready();keyCue.finish();keyCue.fire('focus');assert.equal(keyCue.el.dataset.pcCueSeen,'true');assert.equal(keyCue.el.dataset.pcActivated,undefined);keyCue.fire('blur');assert.equal(keyCue.el.dataset.pcCueSeen,'true');
+let preHover=harness({hovered:true});preHover.ready();assert.equal(preHover.el.dataset.pcCueSeen,'true');assert.equal(preHover.tween.o.frame,7);
+console.log('PASS: cue acknowledgement,  loading timeout and recovery, readiness, reciprocal desktop hover/focus/keyboard, touch Unlatched, D3 forward reveal and return, tablet, reduced motion, cue dismissal and rapid reopen.');

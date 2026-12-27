@@ -1,4 +1,4 @@
-/* Pod Candy — Home Hero (29.3.12), scoped layout + progressive enhancement. */
+/* Pod Candy — Home Hero (29.3.13), scoped layout + progressive enhancement. */
 .section_hero {
   overflow: visible;
 }
@@ -199,8 +199,8 @@
   0%,100% { opacity: .86; transform: translate(-50%,-50%) scale(1); box-shadow: 0 0 0 0 rgba(243,242,238,0); }
   50% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); box-shadow: 0 0 0 .4rem rgba(243,242,238,.16); }
 }
-.section_hero .hero_visual:not([data-pc-activated]) .hero_case-cue {
-  animation: pc-hero-cue-in .3s ease-out both, pc-hero-cue-pulse 1.6s ease-in-out .35s 2;
+.section_hero .hero_visual:not([data-pc-activated]):not([data-pc-cue-seen]) .hero_case-cue {
+  animation: pc-hero-cue-in .3s ease-out both, pc-hero-cue-pulse 1.6s ease-in-out .35s infinite;
 }
 @keyframes pc-hero-cue-out { from { opacity: 1; } to { opacity: 0; } }
 .section_hero .hero_visual[data-pc-cue-dismissed] .hero_case-cue {
@@ -375,7 +375,7 @@
   /* Reduced motion uses a static lid-clearance offset with no sticky or scroll animation. */
   .section_hero #pc-hero-case { transition: none; }
   .section_hero .hero_case-cue,
-  .section_hero .hero_visual:not([data-pc-activated]) .hero_case-cue,
+  .section_hero .hero_visual:not([data-pc-activated]):not([data-pc-cue-seen]) .hero_case-cue,
   .section_hero .hero_case-cue svg,
   .section_hero .hero_visual[data-pc-cue-dismissed] .hero_case-cue { animation: none; transition: none; }
 }
