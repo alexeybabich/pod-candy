@@ -11,6 +11,7 @@ Everything that can be done natively in Webflow is done natively. This repositor
 - **[Figma — Pod Candy](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2620-2):** Read me, Foundations, Components, responsive prototypes, specifications and Style Guide. `Experiments · Icons` is retained as a design archive, not a source of approved production styles.
 - **Webflow:** the implementation uses Client-First with project-specific extensions. The published `webflow.io` site is the staging/demo environment, not a commercial store.
 - **GitHub:** custom code and integration notes. Keep the three artifacts aligned: approve a design change in Figma, implement it in Webflow, and update the relevant Figma specifications and repository documentation. When a Webflow refinement is accepted, synchronize Figma back to the implementation.
+- [Responsive layout 29.5](#responsive-layout-295) documents the current breakpoints, CSS locations and staging checks.
 
 ### Style Guide
 
@@ -101,7 +102,7 @@ Shared CSS lives in the **Global / Styles** component, present on every page and
 - `global-styles_custom`: project-wide rules, including stable scrollbar space, active navigation underline, popover scroll locking and animation, reduced motion for hovers and loading states, and the shared customizable select UI (`appearance: base-select`, dark picker, accent highlight and checkmark, standard picker icon states). Browsers without base-select support retain native selects.
 - **Express CSS**: a local Embed inside `section_express` contains the Matte-switch keyboard focus and model-select-specific native fallback and chevron styling.
 - **Global / Navbar**: structure, native styles and the small local script that resets and closes the mobile popover; no CSS Embed.
-- **Page head**: critical first-frame loading-state styles, when required. Other page or section-specific CSS stays in its local Embed; script-generated CSS remains with the relevant feature in GitHub / Webflow Cloud.
+- **Page head**: critical first-frame loading-state styles, when required. Home also contains the [600–767 px rules](#responsive-layout-295) and an early Hero overflow guard. Keep other section-specific CSS in its local Embed and script-generated CSS with the relevant feature in GitHub / Webflow Cloud.
 - **Home small Custom work tiles**: the page-head rule is a one-off first-frame layout exception, scoped to `.custom-teaser_grid-column .photoset-card_title`. It borrows 0.5rem from the right inset and uses a 0.25rem arrow gap. At widths ≤479px it borrows 1.25rem and hides the decorative hover arrow, so that it does not reserve title width. Natural wrapping remains enabled; the featured tile, meta and Gallery are untouched. Figma: component set `photoset-card_component` description.
 
 Finsweet Attributes v2 (one script, `@finsweet/attributes@2` with `fs-list`, in the page `<head>`) handles three
@@ -303,7 +304,7 @@ Keep the CMS image set to lazy in Designer. During HTML parsing, this snippet pr
 
 ### Gallery filters (Finsweet List Filter)
 
-Keep 8 px between chips on both axes. `.filter_chip` supplies the horizontal margin and `.gallery_filters-form` offsets the first chip. Use only a row gap on the form to avoid doubling the horizontal spacing. From the last filter row to the cards, `.gallery_component` uses 4rem on desktop, 3rem on tablet and landscape phones, and 2.5rem on portrait phones.
+Keep 8 px between chips on both axes. From 480 px, `.filter_chip` supplies the horizontal margin and `.gallery_filters-form` offsets the first chip. Use only a row gap on the form at those widths. Below 480 px, reset those margins and use six equal grid tracks with 8 px gaps. The first three chips span two tracks each and the last two span three each. Each chip is at least 40 px tall. From the last filter row to the cards, `.gallery_component` uses 4rem on desktop, 3rem on tablet and landscape phones, and 2.5rem on portrait phones.
 
 The Gallery heading content uses a responsive grid: from 992 px, the filters sit at the lower right of the text area with a 48 px gap; at 991 px and below, the description uses the full width and filters move beneath it with a 24 px gap. The section eyebrow remains outside the content grid.
 
@@ -413,7 +414,7 @@ disabled state, matching `form_upload` State=Disabled in Figma: `.custom_dropzon
 
 Adjacent form fields use a 12 px column gap. Stacked rows use a 16 px vertical gap. On Mobile Portrait (≤479 px), `.order_row.is-card` uses two equal columns and `.order_field.is-card-number` spans both; Card number sits above Valid by and CVV. This matches the existing Figma mobile Checkout layouts. Larger breakpoints retain the three-column payment row.
 
-In Figma, `Checkout/form-gap` matches the 3.5rem (56 px) gap on `.order_main` between the heading and form groups. When stacked, the summary follows the form after 4rem (64 px), including on phones.
+In Figma and Webflow, `Checkout/form-gap` sets the spacing between the heading and form groups on `.order_main` to 56 px on desktop and tablet and 40 px below 768 px. When stacked, the summary follows the form after 64 px on tablet and 48 px below 768 px.
 
 The [desktop frame](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=359-3494) shows the Webflow proportions at a 1280 px container width. `.order_main` uses 55.7% and `.order_summary` uses 31.6%. The parent distributes remaining space between them with a 3rem minimum gap. At tablet and below, the form fills the container and the summary aligns left with a 32rem maximum width.
 
@@ -637,7 +638,9 @@ Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsA
     repainted every frame) and the card has `isolation: isolate`, so the rounded clip is composited with it
     instead of flickering at the corners.
 
-### Home hero photo
+### Home hero photo (static layout history)
+
+The interactive Home Hero now uses the [29.5 layout](#responsive-layout-295). The following measurements describe the earlier static composition.
 
 Home uses one 1672 × 941 Petrol AVIF (7,294 bytes) for the closed case and its mirrored reflection. The case has a recessed lid notch and a green status light. The [Figma desktop](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=288-1622) places the case to the right. Tablet and phone center it.
 
@@ -676,7 +679,7 @@ Changes to Home, fonts or CMS copy require fresh exports of the affected preview
 
 ### Section spacing
 
-In Craft, keep 24 px between the step number and the craft_step-body wrapper. The heading and description share a `craft_step-content` wrapper with a 16 px gap. Leave 32 px between steps.
+In Craft from 768 px, keep 24 px between the step number and the `craft_step-body` wrapper. The heading and description share a `craft_step-content` wrapper with a 16 px gap. Leave 32 px between steps.
 
 On Express, keep 3rem below the configurator at all breakpoints. Good to know adds the responsive small section padding, giving a combined gap of 96 / 88 / 80 px on desktop / tablet / mobile. In Figma, `express_layout` uses `Spacing/large` for the fixed part.
 
@@ -684,7 +687,7 @@ Home keeps the Hero composition. Lineup and Custom size to their content. Adjace
 
 Use `padding-section-page` on the last section of Home, Express, Gallery, Gallery Template and Checkout. Gallery Template uses the same wrapper and tokens as the Figma look pages, replacing the duplicate `photoset_spacing` class. It leaves 128 / 96 / 80 px before the footer divider. Keep the Checkout form wrapper (`order_form-block`) at zero bottom margin so the Webflow form default adds no extra space.
 
-Bind fixed component gaps to the existing Layout `Spacing/*` variables rather than repeated rem literals. The Craft section uses `Spacing/xlarge` (64 px) between its main blocks, Craft steps use `Spacing/medium` (32 px), and legal sections use the existing spacing scale. Custom option text retains its 4 px internal gap and separate button spacing. Use `Checkout/form-gap` for `.order_main` (56 px in every mode). `Gallery/section-gap` controls `.gallery_component` row gap and `.gallery_pagination` top margin (64/48/48/40 px in Desktop / Tablet / Mobile landscape / Mobile portrait). These are shared Figma and Webflow Layout tokens; keep the existing responsive geometry, sticky behavior and filter compensation unchanged.
+Bind fixed component gaps to the existing Layout `Spacing/*` variables rather than repeated rem literals. From 768 px, Craft uses `Spacing/xlarge` (64 px) between the poster and steps and `Spacing/medium` (32 px) between steps. Below 768 px, leave 36 px between the poster and steps, with 24 px between stacked steps or 16 px between columns. Custom option text retains its 4 px internal gap and separate button spacing. Use `Checkout/form-gap` for `.order_main` (56/56/40/40 px). `Gallery/section-gap` controls `.gallery_component` row gap and `.gallery_pagination` top margin (64/48/48/40 px in Desktop / Tablet / Mobile landscape / Mobile portrait). These are shared Figma and Webflow Layout tokens; keep the existing responsive geometry, sticky behavior and filter compensation unchanged.
 
 **Section eyebrows:** use Layout `Section/eyebrow-gap` (24 px in all four modes) between a section identifier and the first element of its content. This token is independent of the content's own heading, copy and card spacing. Apply to Home Craft, Lineup and Custom work; Express Good to know; Gallery page header; page-leading section labels, About story and details, Custom starting-point blocks, confirmation steps and the shared Newsletter. In Webflow the native content wrappers preserve the original internal gaps; the Gallery content grid remains responsive with the label outside it. Home Hero and navigation breadcrumbs (including the absolutely positioned Express breadcrumb), step numbers, card metadata and look-pager direction labels are separate roles and keep their existing spacing.
 
@@ -706,6 +709,89 @@ Use `.text-style-eyebrow` for section labels and look-pager labels: Hanken Grote
 - **Scripts locate project elements through `data-pc="…"` attributes, not Client‑First styling classes.** Express uses `controls`, `preview-crop`, `preview-render`, `preview-fade`, and the three `palette` / `palette-grid` pairs for sticky preview, native scrolling, scrollbar rails and radio groups. Checkout uses `shipping-group` for the delivery block. Keep these hooks on the corresponding elements; publish Webflow markup before deploying script changes that require new hooks. Native Webflow classes (e.g. `.w-tabs`, `.w-checkbox-input`, `w--current`), explicit state classes (`is-selected`, `is-on`, `is-visible`, `pc-*`, `has-rail`), and dynamically created scrollbar styling classes remain intentional contracts, not general DOM lookup hooks. Rename those only with the corresponding integration or CSS update.
 - **CSS that must be visible in the Webflow Designer canvas** lives in the Global / Styles or closest relevant local Embed (see *Webflow CSS architecture* above).
 - Plain CSS and JavaScript, no build step.
+
+## Responsive layout 29.5
+
+[Staging](https://pod-candy.webflow.io/) · [Figma changelog](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2660-4) · [Mobile Home](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2036-1595)
+
+Webflow published this pass to the staging subdomain on 29 December 2026 at 00:42 UTC+5. The 23 Atlas decisions cover 12 page layouts and shared components. The comparison in `/code/experiments/atlas-29-5/` is a design reference. The staging site runs the native Webflow layout and existing interactions. The Style Guide stays in draft.
+
+### Layout rules
+
+Use the existing Client-First wrappers and Webflow components. Values below assume a 16 px root. The Figma and Webflow Layout collections use the same four modes.
+
+| Layout variable | Desktop | Tablet | Mobile landscape | Mobile portrait |
+| --- | ---: | ---: | ---: | ---: |
+| `Page/intro-top` | 48 | 40 | 40 | 32 |
+| `Checkout/form-gap` | 56 | 56 | 40 | 40 |
+
+Bind the first standard section to `.padding-section-page.is-page-intro`. Express uses the same top offset for its separate breadcrumb and accounts for it in the stage. Keep Home section spacing independent.
+
+- **Home Hero.** The native `hero_layout` grid puts five linked product facts on the right from 992 px. From 648 to 991 px they sit in a row below the main composition. Below 648 px they form two pairs and a full-width delivery link. Phone icons measure 32 px. [Hero CSS](css/hero-home.css) mirrors the Designer **Hero / Styles** embed. Keep a single copy in the page.
+- **The Craft.** Below 600 px the photograph sits between copy and actions, with a vertical fade. From 600 to 767 px it fills the right column to both borders. The 28 px top and 24 px bottom insets belong to `craft_text` and `craft_film-actions` respectively. Keep Play at 56 px on both layouts. The numbered steps switch from rows to three columns at 600 px.
+- **Lineup and Custom work.** On phones, keep “One day.” together on its own line. Leave 36 px before the examples on mobile. The actions share a row at 600–767 px. The featured image still leads the pair of smaller images.
+- **Express and Looks.** Align the two actions on mobile and give the secondary link a 44 px minimum height. On Express, the number and title in Good to know share a baseline, with the answer below. Keep the model, swatches and finish controls intact.
+- **Gallery and Looks.** Phone filters use a 3 + 2 grid. The CMS contains 39 single-photo looks and three four-photo looks. On phones, a 4∶5 cover sits over three square details with 8 px gaps. At 480–767 px the details stack on the right. Native first/last item styles let a single photo fill the width. Leave 28 px before the information on both mobile layouts.
+- **Custom, Checkout and Confirmation.** The order breadcrumb leaves one 24 px gap. Keep 40 px between mobile form groups and 48 px before the summary. Keep the amounts, deposit labels and order logic intact. Below 768 px, stack confirmation steps with the explanation spanning both columns.
+- **About, policies and 404.** The studio image uses a 1.8∶1 tablet crop and a 1.35∶1 mobile crop. Three detail columns become one on phones. On mobile, Shipping, Terms and Privacy leave 32 px before each divider and 24 px after it. The phone 404 uses 32 px between actions and illustration.
+- **Menu and footer.** Short landscape screens use 60 px menu rows with scrollable contacts. Mobile footer groups use 48 px spacing. On phones, Shop and Studio share the first row. Help spans the second, with Shipping above the two policies. Preserve the space before Newsletter.
+
+### CSS maintained in Webflow
+
+The 600 px split falls inside Mobile Landscape. Short landscape windows also require a height condition. The following snippets document the two additional rules in Webflow. Updating this README does not update the embeds. No JavaScript changed in this pass.
+
+<details>
+<summary>Home → Page settings → Head, inside the existing style block for 600–767 px</summary>
+
+```css
+/* Home only. The 600 px change falls inside Webflow's Mobile Landscape range. */
+@media (min-width: 600px) and (max-width: 767px) {
+  .craft_film { grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); row-gap: var(--_layout---spacing--small); }
+  .craft_text, .craft_film-actions { padding-right: 0; padding-left: 1.375rem; }
+  .craft_film-image {
+    object-position: 69% 50%;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 18%);
+    mask-image: linear-gradient(to right, transparent, black 18%);
+  }
+  .craft_steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_layout---spacing--xxsmall);
+  }
+  .craft_step {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto max-content 1fr;
+    padding-top: var(--_layout---spacing--xxsmall);
+    gap: var(--_layout---spacing--tiny) var(--_layout---spacing--xtiny);
+  }
+  .craft_step-image-wrap { grid-column-end: -1; grid-row-end: 2; aspect-ratio: 7 / 5; }
+  .text-style-eyebrow.is-craft-number, .text-style-supporting.is-craft-description { margin-left: 0; }
+  .text-style-supporting.is-craft-description { grid-column-start: 1; }
+  .custom-teaser_actions { flex-direction: row; align-items: center; column-gap: var(--_layout---spacing--small); }
+}
+```
+
+</details>
+
+<details>
+<summary>Global / Styles → global-styles_custom, inside the shared style block</summary>
+
+```css
+/* Short landscape windows share a Webflow breakpoint with tall tablets. */
+@media (max-width: 991px) and (max-height: 600px) and (orientation: landscape) {
+  .nav_menu-link { height: 3.75rem; }
+  .nav_menu-links { padding-block: var(--_layout---spacing--xxsmall) var(--_layout---spacing--small); }
+  .nav_panel-inner { padding-bottom: var(--_layout---spacing--small); }
+}
+```
+
+</details>
+
+### Verification on 29 December 2026
+
+- **Published site in Windows Chrome.** Checked the targets of all five Hero links and the case toggle by click and Enter. At a narrow landscape size, scrolled the menu to its contacts and dismissed it with Escape. Rechecked the poster after moving the insets, including the top and bottom edges at about 610 CSS px and the stacked image at about 384 CSS px. These narrow views used browser zoom.
+- **Published CMS and order handoff.** Compared [Copper fade](https://pod-candy.webflow.io/looks/copper-fade) with [Cobalt](https://pod-candy.webflow.io/looks/cobalt) and followed the Gallery links. Advanced the lightbox by keyboard and verified focus returned after Escape. Express passed AirPods 2, Metallic Petrol, Gloss and $349 to Checkout. No order was submitted.
+- **Local Chrome.** Tested 19 page and URL states at 30 widths from 320 to 1920 px using saved markup, scripts and the updated Designer styles. All 570 combinations passed the layout checks, including horizontal overflow. Physical iPhone Safari and its reload behavior still need a device check.
 
 ## Release verification
 
@@ -733,10 +819,12 @@ Observed 27 December 2026 on the superseded web encode (before the FFmpeg replac
 
 ### Craft process thumbnails
 
-Home's Paint, Lacquer and Polish highlights use three actual film frames as native Webflow Image elements (Paint is cropped to a 528 x 297 close-up to match the scale of Lacquer and Polish, which are 1280 x 720; WebP, 156,862 bytes total). `craft_step-body` wraps each thumbnail and the original `craft_step-content`. Desktop and tablet use a vertical body, full-width 16:9 thumbnails above the copy, a 1rem gap and Radius/medium (0.375rem). The native `craft_step-image-wrap` clips the absolutely positioned `craft_step-image` without changing size or aspect ratio. At 767px and below, the body uses row-reverse with text left and a 4:3 crop on the right (40% width, max 10rem); the text can shrink and wrap. Existing step number, border, section spacing, heading and copy are unchanged. The images are decorative with lazy loading; no custom CSS, JS or video prefetch was added. Home-only IX3 `Craft thumbnail hover` matches the Look card photo zoom: 100% to 105% and back, 300ms ease-out (0,0,0.58,1), targeting only the image within the hovered clipping wrapper. Reduced motion and mobile landscape/portrait disable the interaction. The existing Custom Work and Gallery interactions are unchanged. Confirm live hover transitions and clipping after publish. The three Figma Craft variants match the native Webflow structure. Verify the published layout at 320/375px, tablet and desktop before release. On 27 December 2026 Alexey confirmed the published film plays smoothly on repeat playback; first playback may buffer on a slow connection. Cloud delivery remains a separate open issue.
+Home's Paint, Lacquer and Polish highlights use three actual film frames as native Webflow Image elements (Paint is cropped to a 528 x 297 close-up to match the scale of Lacquer and Polish, which are 1280 x 720; WebP, 156,862 bytes total). `craft_step-body` wraps each thumbnail and the original `craft_step-content`. Desktop and tablet use a vertical body, full-width 16:9 thumbnails above the copy, a 1rem gap and Radius/medium (0.375rem). The native `craft_step-image-wrap` clips the absolutely positioned `craft_step-image` without changing size or aspect ratio. At 600–767 px the steps form three columns with 7∶5 crops above the labels. Below 600 px the 7∶6 image sits to the left of each number, heading and paragraph. At 393 px the thumbnail is approximately 120 × 103 px. The images are decorative and lazy-loaded. Home-only IX3 `Craft thumbnail hover` matches the Look card photo zoom: 100% to 105% and back, 300ms ease-out (0,0,0.58,1), targeting only the image within the hovered clipping wrapper. Reduced motion and mobile landscape/portrait disable the interaction. The existing Custom Work and Gallery interactions are unchanged. Confirm live hover transitions and clipping after publish. The three Figma Craft variants match the native Webflow structure. Verify the published layout at 320/375px, tablet and desktop before release. On 27 December 2026 Alexey confirmed the published film plays smoothly on repeat playback; first playback may buffer on a slow connection. Cloud delivery remains a separate open issue.
 
 
-### Home Hero interaction (29.3.05 - staging QA pending)
+### Home Hero interaction history (29.3)
+
+The following entries describe earlier iterations. See [Responsive layout 29.5](#responsive-layout-295) for the published layout, link structure and verification scope.
 
 Canonical Figma Hero states: [Desktop Ready](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=288-1622), [Tablet Ajar](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2447-7618), [Mobile Ajar](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2036-1596). The production Home draft reuses the native Webflow Lottie from Experiments: Hero and a high-priority closed-case WebP, with the original reflection baked in. The 720 x 1280 layered Lottie is 1,194,417 bytes; closed fallback is 25,048 bytes. Both actual source assets are retained in media/. Existing Hero heading, description and CTA links remain intact; mobile DOM order aligns with the D3 composition.
 
