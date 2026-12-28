@@ -1,76 +1,12 @@
-/* Pod Candy — Home Hero (29.3.14), scoped layout + progressive enhancement. */
-.section_hero {
-  overflow: visible;
-}
+/* Pod Candy • Home Hero 29.5 · Renderer, controller states and media exceptions. */
 .section_hero .hero_visual-track { display: contents; }
-.section_hero .hero_content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto auto 1fr;
-  grid-template-areas: ". visual" "title visual" "copy visual" "actions visual" ". visual";
-  column-gap: 2rem;
-  row-gap: 1.5rem;
-  align-items: center;
-  min-height: 0;
-  height: auto;
-  padding-block: 2rem;
-}
-.section_hero .hero_text {
-  grid-area: title;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-}
-.section_hero .hero_text .text-style-eyebrow.is-hero { margin: 0; }
-.section_hero .hero_text .hero_title {
-  margin: 0;
-  font-size: clamp(4.5rem,7vw,7.5rem);
-}
-.section_hero .hero_description {
-  grid-area: copy;
-  align-self: start;
-  margin: 0;
-  max-width: 26rem;
-}
-.section_hero .hero_actions {
-  grid-area: actions;
-  align-self: start;
-  margin: 0;
-}
 .section_hero .hero_visual {
-  grid-area: visual;
-  position: relative;
-  align-self: stretch;
-  justify-self: center;
-  width: 100%;
-  max-width: none;
-  height: clamp(29rem,45vw,36.625rem);
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
   --pc-case-width: min(75cqw,29.375rem);
   --pc-case-top: -14.5%;
   --pc-loader-top: calc(var(--pc-case-top) + min(78cqw,30.55rem));
   --pc-hero-shift: 0px;
-}
-.section_hero .hero_visual-clip {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transform: none;
-  mask-image: none;
 }
 .section_hero .hero_visual-image,
 .section_hero #pc-hero-case {
@@ -192,40 +128,11 @@
   animation: pc-hero-cue-out .35s ease-out both;
 }
 @media (min-width:992px) {
-  /* 29.3.07: composition B. Keep the text on the page rhythm, and anchor
-     the case body to the same right edge and baseline as the actual CTA. */
-  .section_hero {
-    height: auto;
-    min-height: 0;
-  }
-  .section_hero .hero_content {
-    grid-template-rows: auto auto auto 6.25rem;
-    grid-template-areas: "title visual" "copy visual" "actions visual" ". visual";
-    row-gap: 0;
-    align-items: start;
-    padding-block: 3rem 4.5rem;
-  }
-  .section_hero .hero_text {
-    gap: 1.5rem;
-  }
-  .section_hero .hero_text .hero_title {
-    font-size: clamp(4.5rem,7.08vw,8.5rem);
-  }
-  .section_hero .hero_description {
-    margin-top: 2rem;
-  }
-  .section_hero .hero_actions {
-    margin-top: 3rem;
-  }
   .section_hero .hero_visual {
-    height: auto;
-    min-height: 0;
-    align-self: stretch;
-    margin-top: -3rem;
     container-type: size;
-    --pc-case-width: min(85cqw,clamp(29.375rem,calc(12.5vw + 18.125rem),33.125rem),calc((100cqh - 6.75rem)/1.01));
+    --pc-case-width: min(112cqw,29.375rem,calc((100cqh - 6.75rem)/1.01));
+    --pc-case-center: calc(50% - min(3.125rem,9cqw,calc((100cqw - var(--pc-case-width) * .77)/2 - 4px)));
     --pc-case-top: calc(100cqh - 6.25rem - var(--pc-case-width) * 1.3547);
-    --pc-case-center: calc(100% - var(--pc-case-width) * .385 - 4px);
     --pc-loader-top: calc(var(--pc-case-top) + var(--pc-case-width) * 1.04);
     -webkit-mask-image: linear-gradient(to bottom,#000 calc(100% - 4rem),transparent);
     mask-image: linear-gradient(to bottom,#000 calc(100% - 4rem),transparent);
@@ -238,39 +145,14 @@
   }
 }
 @media (min-width:768px) and (max-width:991px) {
-  .section_hero .hero_content {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    padding-block: 2rem;
-    column-gap: 1.5rem;
-  }
-  .section_hero .hero_text .hero_title {
-    font-size: clamp(3.1rem,8.65vw,4.5rem);
-  }
-  .section_hero .hero_actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-  }
   .section_hero .hero_visual {
-    height: clamp(27rem,61vw,31.875rem);
     --pc-case-width: min(95cqw,21.875rem);
     --pc-case-top: -3.33%;
     --pc-loader-top: calc(var(--pc-case-top) + min(98.8cqw,22.75rem));
   }
 }
 @media (min-width:480px) and (max-width:767px) and (orientation:landscape) {
-  .section_hero .hero_content {
-    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
-    column-gap: 1rem;
-    row-gap: 1rem;
-    padding-block: 1rem 1.5rem;
-  }
-  .section_hero .hero_text .hero_title { font-size: clamp(2rem,7.2vw,3.5rem); }
-  .section_hero .hero_description { font-size: 1rem; }
-  .section_hero .hero_actions { flex-direction: column; align-items: flex-start; gap: 1rem; }
-  .section_hero .hero_actions .button.is-hero { max-width: 100%; }
   .section_hero .hero_visual {
-    height: clamp(18rem,50vw,25rem);
     --pc-case-width: min(92cqw,17rem);
     --pc-case-top: -11%;
     --pc-loader-top: calc(var(--pc-case-top) + min(95.68cqw,17.68rem));
@@ -278,17 +160,10 @@
     mask-image: linear-gradient(to bottom,#000 calc(100% - 2.5rem),transparent);
   }
 }
-@media (max-width:767px) and (orientation:portrait), (max-width:479px) {
-  .section_hero .hero_content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding-block: 0 2rem;
-    gap: 1rem;
-  }
-  .section_hero .hero_text {
-    gap: 1rem;
-  }
+/* Portrait tablets inside Webflow’s landscape width range follow the controller. */
+@media (min-width:480px) and (max-width:767px) and (orientation:portrait) {
+  .section_hero .hero_content {display:flex;flex-direction:column;align-items:stretch;padding-block:0 2.125rem}
+  .section_hero .hero_text {padding-top:1.5rem}
   .section_hero .hero_text .hero_title {
     font-size: clamp(2.55rem,14.2vw,4.5rem);
   }
@@ -298,6 +173,22 @@
     align-self: center;
     height: auto;
     aspect-ratio: 353 / 552;
+  }
+  .section_hero .hero_description {
+    max-width: none;
+    position: relative;
+    z-index: 2;
+    margin-top: calc(-1 * clamp(3.5rem,19vw,5.25rem));
+  }
+  .section_hero .hero_actions {align-items:center;gap:.125rem;padding-block:.875rem 0}
+  .section_hero .hero_actions .button.is-hero {
+    width: 100%;
+    max-width: none;
+  }
+  .section_hero .button.is-link.is-home {display:flex;align-items:center;min-height:2.75rem}
+}
+@media (max-width:767px) and (orientation:portrait), (max-width:479px) {
+  .section_hero .hero_visual {
     --pc-case-width: 119cqw;
     --pc-case-top: -29.5%;
     --pc-hero-shift: calc(var(--pc-scroll-travel,0px) * var(--pc-lid-progress,0));
@@ -339,33 +230,13 @@
     --pc-hero-shift: 0px;
   }
   .section_hero .hero_visual-track[data-pc-native-sticky] .hero_visual-clip { overflow: visible; }
-  .section_hero .hero_description {
-    max-width: none;
-    position: relative;
-    z-index: 2;
-    margin-top: calc(-1 * clamp(3.5rem,19vw,5.25rem));
-  }
-  .section_hero .hero_actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    padding-block: .75rem max(.75rem,env(safe-area-inset-bottom));
-    width: 100%;
-  }
-  .section_hero .hero_actions .button.is-hero {
-    width: 100%;
-    max-width: none;
-  }
   .section_hero .hero_content[data-pc-d3] .hero_actions {
     position: sticky;
     bottom: 0;
     z-index: 3;
-    padding-block: .75rem max(.75rem,env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: #000;
   }
-  /* No gradient above the sticky CTA: it obscured the copy. */
-  .section_hero .hero_content[data-pc-d3] .hero_actions::before { content: none; }
 }
 @media (prefers-reduced-motion:reduce) {
   /* Reduced motion uses a static lid-clearance offset with no sticky or scroll animation. */
@@ -375,124 +246,13 @@
   .section_hero .hero_case-cue svg,
   .section_hero .hero_visual[data-pc-cue-dismissed] .hero_case-cue { animation: none; transition: none; }
 }
-
-/* 29.3.08 — C3: five verified product facts. Keep the fact list outside the
-   interactive content so the portrait sticky track and CTA end as before. */
-.section_hero #pc-hero-benefits {
-  min-width: 0;
-  padding-bottom: 3rem;
-}
-.section_hero .hero_benefits {
-  display: grid;
-  grid-template-columns: repeat(5,minmax(0,1fr));
-  gap: 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--theme--text-primary,#f4f2ee);
-  font-size: .875rem;
-  line-height: 1.5;
-}
-.section_hero .hero_benefit { min-width: 0; }
-.section_hero .hero_benefit-link {
-  min-width: 0;
-  width: 100%;
-  min-height: 44px;
-  color: inherit;
-  font-family: inherit;
-  font-weight: 300;
-  text-decoration: none;
-  transition: color .2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: .75rem;
-}
-.section_hero .hero_benefit-icon {
-  display: block;
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-.section_hero .hero_benefit-label { min-width: 0; }
-@media (min-width:992px) {
-  /* The display utility has its own sizing; scope this override to Hero. */
-  .section_hero .hero_text .heading-style-display.hero_title {
-    font-size: clamp(4.5rem,6.5vw,7.5rem) !important;
-  }
-  .section_hero .hero_text .hero_title .text-style-italic { display: block; }
-}
-@media (min-width:992px) and (max-width:1279px) {
-  .section_hero .hero_content { padding-bottom: 2rem; }
-}
-@media (min-width:1280px) {
-  .section_hero > .padding-global > .container-large:has(> #pc-hero-benefits) {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) 11rem;
-    column-gap: 1.5rem;
-    align-items: center;
-  }
-  .section_hero > .padding-global > .container-large:has(> #pc-hero-benefits) > .w-embed:first-child {
-    display: contents;
-  }
-  .section_hero .hero_content {
-    grid-column: 1;
-    grid-row: 1;
-    grid-template-columns: minmax(0,1.32fr) minmax(0,1fr);
-    column-gap: 1.5rem;
-    align-self: stretch;
-  }
-  .section_hero .hero_visual {
-    --pc-case-width: min(112cqw,29.375rem,calc((100cqh - 6.75rem)/1.01));
-    --pc-case-center: calc(50% - min(3.125rem,9cqw,calc((100cqw - var(--pc-case-width) * .77)/2 - 4px)));
-  }
-  .section_hero #pc-hero-benefits {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    padding-bottom: 0;
-    margin-bottom: clamp(3rem,calc(8rem - 4vw),4rem);
-  }
-  .section_hero .hero_benefits {
-    grid-template-columns: minmax(0,1fr);
-    gap: clamp(.75rem,calc(5vw - 3.5rem),2rem);
-    font-size: clamp(.875rem,1.11vw,1rem);
-  }
-  .section_hero .hero_benefit-link {
-    flex-direction: row;
-    align-items: center;
-  }
-  .section_hero .hero_benefit-icon {
-    width: clamp(1.5rem,2vw,2rem);
-    height: clamp(1.5rem,2vw,2rem);
-  }
-}
-@media (min-width:480px) and (max-width:767px) {
-  .section_hero .hero_benefits { grid-template-columns: repeat(3,minmax(0,1fr)); }
-}
-@media (max-width:479px) {
-  .section_hero #pc-hero-benefits { padding-bottom: 2rem; }
-  .section_hero .hero_benefits {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    column-gap: 1rem;
-    row-gap: 1.5rem;
-  }
-  .section_hero .hero_benefit-link { gap: .5rem; }
-  .section_hero .hero_benefit:last-child { grid-column: 1 / -1; }
-}
-
-/* 29.3.09 - Product highlights are independent navigation, not callouts. */
-.section_hero .hero_benefit-link:focus-visible {
-  outline: 2px solid var(--theme--accent-primary,#16868b);
-  outline-offset: 4px;
-}
-.section_hero .hero_benefit-link:focus-visible { color: var(--theme--accent-primary,#16868b); }
-@media (hover:hover) and (pointer:fine) {
-  .section_hero .hero_benefit-link:hover { color: var(--theme--accent-primary,#16868b); }
+/* The narrow landscape interval shares the phone rail between 480 and 647 px. */
+@media (min-width:480px) and (max-width:647.98px) {
+  .section_hero .hero_benefits {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 1rem;font-size:.9375rem;line-height:1.3125rem}
+  .section_hero .hero_benefit.is-delivery {grid-column:1 / -1}
+  .section_hero .hero_benefit-link.is-delivery {flex-direction:row;align-items:center;column-gap:.875rem}
+  .section_hero .hero_benefit-icon {width:2rem;height:2rem}
 }
 @media (prefers-reduced-motion:reduce) {
   .section_hero .hero_benefit-link { transition: none; }
-}
-@media (min-width:1280px) {
-  .section_hero .hero_text .heading-style-display.hero_title { white-space: nowrap; }
 }
