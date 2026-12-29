@@ -612,6 +612,12 @@ The 404 visual uses a content-driven native `515 / 480` aspect ratio, `object-fi
 In the footer, Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
 +1 310 555 0194 (`https://wa.me/13105550194`). Set the URL in Webflow link settings only to avoid duplicate hrefs.
 
+#### Portfolio contact update · 29 December 2026
+
+After the v1.0.0 release, the [shared footer](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3573-2) gained a native `footer_link` on the name “Alexey Babich”. The credit links to the author's public Upwork profile. The [Privacy Policy](https://pod-candy.webflow.io/privacy-policy) directs enquiries and data requests to that profile. The [Terms of Service](https://pod-candy.webflow.io/terms-of-service) identify `hello@podcandy.example` as a fictional address and direct project enquiries to the footer. Keep the demo address as plain text. It cannot receive mail.
+
+Checked the HTML of 59 published URLs, including 42 CMS looks. All 57 pages with a footer contained the profile link, and none of the 59 exposed the operator's email. The other two URLs were standalone experiments. Local Chrome checks of the published markup and styles covered Home, Terms, Privacy and the 404 page at eight widths from 320 to 1440 px. No new CSS or JavaScript was added.
+
 ### Hover, click and tap 29.7
 
 The [Home facts](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3550-3565) and [photo viewer](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3556-3527) show the three states side by side. This section supersedes the earlier C3 hover experiments.
@@ -789,7 +795,7 @@ Webflow hosts Newsreader (300, 300 italic, 400) and Hanken Grotesk (300, 400, 50
 
 Use Newsreader Light Italic (300) for “by hand.”, “lacquer.”, “One day.” and “more personal?” on [Home](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=91-486). On [About](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=106-927), emphasize “steady hands.” and “matters.” only. Keep “Ready when you are.” upright. In the shared Footer, italicize “first.” in “New colors, first.” on every page. Apply the style to the text range in each Figma Footer master (desktop, tablet and mobile). In Webflow, these accents use `span.text-style-italic` and inherit family, weight, size and spacing from the heading. When changing the heading family, include a genuine 300 italic face.
 
-Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). The shared footer credits the author as “Designed and built by Alexey Babich”. Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy. The Home hero keeps its responsive size override.
+Reading paragraphs use Light (300), including Terms and Privacy. The body default stays at 400. Footer links, contact details and credits use UI Light (300). The shared footer credits the author as “Designed & built by Alexey Babich”. Mobile menu links use the UI family and independent Menu variables in Figma and Webflow (40/36/32/28 px, Light 300, 110%, −1.5%). Recalculate the pixel intervals in Figma when resizing menu text. Keep `.text-style-supporting.is-ui` for regular UI copy. The Home hero keeps its responsive size override.
 
 Price, Amount and Pager sizes are independent of H2–H4. In Figma, use `UI size/price`, `UI size/amount` and `UI size/pager` with the corresponding text styles. In Webflow, use `Price/font-size` (56/48/40/36 px), `Amount/font-size` (40/36/32/28 px) and `Pager/font-size` (28/24/24/22 px) in Typography. Price is used by `.text-style-price` and `.photoset_price`; Amount by `.order-summary_amount`; Pager by `.text-style-pager` (all three look-pager link templates). Values are in Desktop / Tablet / Mobile landscape / Mobile portrait order; changing a heading no longer changes these UI sizes.
 
