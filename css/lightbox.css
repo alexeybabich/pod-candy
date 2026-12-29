@@ -65,27 +65,72 @@ html:has(.craft_modal[open]) {
   overflow: hidden;
 }
 
-/* Shared look for close and arrows: 48px circle, 1px outline */
+/* 29.7 · Keep the visual target fixed. IX3 still supplies the Play hover
+   background on the image. Split out its triangle without another asset. */
+.craft_play {
+  --pc-play-size: 72px;
+  position: relative;
+}
+@media (max-width: 767px) {
+  .craft_play { --pc-play-size: 3.5rem; }
+}
+.craft_play .craft_play-icon {
+  width: var(--pc-play-size);
+  height: var(--pc-play-size);
+  box-sizing: border-box;
+  content: linear-gradient(var(--overlay--6, #ffffff0f), var(--overlay--6, #ffffff0f));
+  border: 1px solid var(--overlay--40, #ffffff66);
+  transition: border-color .2s ease;
+}
+.craft_play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--pc-play-size);
+  height: var(--pc-play-size);
+  pointer-events: none;
+  transform: translateY(-50%);
+  clip-path: polygon(39.5833% 37.5%, 60.4167% 50%, 39.5833% 62.5%);
+  background-color: var(--neutral--ivory, #f4f2ee);
+  transition: transform .25s ease;
+  z-index: 1;
+}
+/* Preserve Webflow's own image URLs and the inactive arrow rules. */
 .w-lightbox-close,
 .w-lightbox-left,
 .w-lightbox-right,
 .craft_modal-close {
   width: 3rem;
   height: 3rem;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--overlay--40, #ffffff66);
   border-radius: 50%;
-  background-size: 0.875rem;
+  background-color: var(--overlay--6, #ffffff0f);
+  background-size: .875rem;
   background-position: center;
   background-repeat: no-repeat;
   opacity: 1;
-  transition: border-color 0.2s ease;
+  transition: border-color .2s ease, background-color .2s ease, background-size .25s ease;
 }
-
-.w-lightbox-close:hover,
-.w-lightbox-left:hover,
-.w-lightbox-right:hover,
-.craft_modal-close:hover {
-  border-color: #f4f2ee;
+@media (hover:hover) and (pointer:fine) {
+  .craft_play:hover .craft_play-icon,
+  :is(.w-lightbox-close,.w-lightbox-left,.w-lightbox-right,.craft_modal-close):hover {
+    border-color: var(--neutral--ivory, #f4f2ee);
+  }
+  :is(.w-lightbox-close,.w-lightbox-left,.w-lightbox-right,.craft_modal-close):hover {
+    background-color: var(--overlay--12, #ffffff1f);
+  }
+}
+.craft_play:active .craft_play-icon,
+:is(.w-lightbox-close,.w-lightbox-left,.w-lightbox-right,.craft_modal-close):active {
+  border-color: var(--neutral--ivory, #f4f2ee);
+}
+.craft_play:active .craft_play-icon { background-color: var(--overlay--6, #ffffff0f) !important; }
+:is(.w-lightbox-close,.w-lightbox-left,.w-lightbox-right,.craft_modal-close):active {
+  background-color: var(--overlay--12, #ffffff1f);
+}
+@media (hover:none) {
+  .craft_play:not(:active) .craft_play-icon { background-color: transparent !important; }
 }
 
 /* Close: top right, 40px from the edges */
@@ -205,4 +250,20 @@ html:has(.craft_modal[open]) {
   .w-lightbox-right {
     right: 1rem;
   }
+}
+
+/* Press shrinks the foreground only. Tap cancellation needs no script. */
+@media (prefers-reduced-motion:no-preference) {
+  .craft_play:active::before { transform: translateY(-50%) scale(.9); }
+  :is(.w-lightbox-left,.w-lightbox-right):active { background-size: .7875rem; }
+  .w-lightbox-close:active { background-size: .675rem; }
+  .craft_modal-close::before, .craft_modal-close::after { transition: transform .25s ease; }
+  .craft_modal-close:active::before { transform: translate(-50%, -50%) rotate(45deg) scale(.9); }
+  .craft_modal-close:active::after { transform: translate(-50%, -50%) rotate(-45deg) scale(.9); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .craft_play::before, .craft_play .craft_play-icon,
+  .w-lightbox-close, .w-lightbox-left, .w-lightbox-right, .craft_modal-close { transition: none; }
+  .craft_play:active .craft_play-icon { background-color: #ffffff24 !important; }
+  :is(.w-lightbox-close,.w-lightbox-left,.w-lightbox-right,.craft_modal-close):active { background-color:#ffffff33; }
 }

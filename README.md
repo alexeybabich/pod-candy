@@ -600,13 +600,11 @@ Test scripts on the **published** site while serving them from your machine — 
 
 Dev mode only affects your browser; visitors always get the Webflow Cloud version. If the local server isn't running, the loader falls back to Webflow Cloud. Works in Chrome, Edge and Firefox (they allow `http://localhost` scripts on HTTPS pages); Safari blocks it.
 
-### Craft: Watch the film and photo hover
+### Craft playback and static photography
 
 Home (`.craft_film-image`) and About (`.about_image`) share `pod-candy-craft-poster.avif` (1792 × 768, 24 KB). Keep **Disable responsiveness** checked on these two Webflow images. Smaller variants looked soft when cropped to fill the tall mobile frames. The layout stays responsive. About uses `object-position: 65% 50%` on tablet and below.
 
-*Watch the film* in The Craft uses a single Link Block (`.craft_play`) for the button, title and runtime.
-It temporarily points to `/film` (404) until the video is ready. The planned player will use a site-hosted
-copy of the short film. The footer YouTube icon will link to the published video on Alexey Babich’s channel.
+*Watch the film* in The Craft uses a single Link Block (`.craft_play`) for the button, title and runtime (0:16). It opens the local video in a native dialog with a YouTube fallback. The separate YouTube link stays available below the poster.
 
 *Contact us* intentionally opens `/contact` to showcase the “A little off track” 404 page for this concept store.
 
@@ -614,29 +612,68 @@ The 404 visual uses a content-driven native `515 / 480` aspect ratio, `object-fi
 Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
 +1 310 555 0194 (`https://wa.me/13105550194`). Set the URL in Webflow link settings only to avoid duplicate hrefs.
 
-- **Hover, as in Figma** (`button-icon`, Icon=play, State=hover): the circle fill goes from 6% to 12% white.
-  The play button is an SVG with the 6% fill drawn in, so IX3 *Craft play hover* fades in a 6% white
-  background behind it (`.craft_play-icon` has a 50% radius to keep it in the circle). Native, no custom code;
-  reduced motion skips straight to the end state.
-- **Focus** uses the site-wide outline on links.
-- **Photo hover:** pointing anywhere on the card (`.craft_film`) starts a slow, camera-style push-in on the
-  photo (`.craft_film-image`): to 106% over 2.4 s and back over 1.6 s, with an even ease-in-out
-  (`cubic-bezier(0.37, 0, 0.63, 1)`). It is slower than the Gallery cards on purpose: this is the film section.
-  Only the play row is a link; the card's `overflow: hidden` keeps the zoom inside its rounded edge.
-  - **Built to survive any mouse movement.** The motion is a CSS transition, not an IX3 tween. IX3 *Craft film
-    hover* only adds the combo class `is-push-in` on mouse enter and removes it on leave (instant Set actions,
-    one hover trigger with *mouse enter* / *mouse leave* timelines; the split form with two hover triggers
-    allows only *Play*, which fires each Set once per page load and then goes dead). The combo sets `scale(1.06)` with a 2.4 s transition; the base class transitions back
-    in 1.6 s. A CSS transition always restarts from the frame it is on, so darting in and out, fast or slow,
-    just turns the zoom around smoothly. With IX3 tweens the hover-in and hover-out timelines fought each other
-    and replayed from stored start values, which showed as jumps and skipped frames. The motion itself is set in
-    the Style panel and Interactions.
-  - **Reduced motion:** a CSS transition does not see IX3's reduced-motion setting, so the Global / Styles custom Embed's
-    `prefers-reduced-motion: reduce` block also holds `.craft_film-image, .craft_film-image.is-push-in
-    { transform: none; transition: none; }`. With that setting the photo simply stays still.
-  - **Smooth rendering:** the photo has `will-change: transform` (its own GPU layer, so a large image is not
-    repainted every frame) and the card has `isolation: isolate`, so the rounded clip is composited with it
-    instead of flickering at the corners.
+### Hover, click and tap 29.7
+
+The [Home facts](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3550-3565) and [photo viewer](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3556-3527) show the three states side by side. This section supersedes the earlier C3 hover experiments.
+
+| Target | Pointer hover | Press and tap |
+| --- | --- | --- |
+| Navigation | Brighten the label. The Petrol underline identifies only the current page. | Dim the link until release. |
+| Footer links and breadcrumbs | Light text with a thin underline. | Dim to 60%. Keep the target fixed. |
+| Text links with arrows and Look pager | Move only the arrow 6 px in the direction of travel over 200 ms. | Dim the link. The label and hit area stay put. |
+| Five Home highlights | The whole row is a link. Lighten the text and icon without underlining or moving either. | Use the primary button’s 76% tone. Only the icon shrinks to 90% over 250 ms. |
+| Play, film close and photo controls | Brighten the outline and raise the fill from 6% to about 12%. | Shrink only the glyph to 90%. Keep the target and ring at full size. |
+| Express swatches | Add a 1 px inset ring at 40% white. | Strengthen the ring. Keep a separate 1.5 px ivory ring on the selected swatch. |
+| Gallery filters and pagination | Keep the existing hover treatment. | Briefly raise the fill. Selected items retain their solid fill and contrast. |
+| Gallery and Custom work cards | Zoom the linked photo to 103% over 300 ms. Reveal the arrow and glide it 6 px. | Dim the arrow while pressed. |
+| The Craft | The film poster, Paint, Lacquer and Polish frames and dividers stay still. | Only the actual controls respond. |
+
+Primary and secondary buttons keep their existing states. The hand on the interactive case is the only pulsing hint. Lineup retains its full carousel motion, card response and original arrows. Press feedback is transient and independent of selection. Keyboard and focus verification stays in the accessibility pass.
+
+**Where to edit**
+
+- Use Webflow native states, variables and IX3 for direct styling, Play hover, Look cards and previous/next links. Avoid changing the gap or padding to move an arrow.
+- Keep shared parent-to-child rules, touch exceptions and selected-state protection in the existing Global / Styles component. The Home Hero / Styles Embed owns the fact icons and is mirrored in [css/hero-home.css](css/hero-home.css).
+- [css/lightbox.css](css/lightbox.css) is already served on the film and photo pages. It separates the Play triangle visually from the original circle and handles controls created by the Webflow Lightbox at runtime. It adds no script, font, image request or stylesheet request.
+- Reduced motion keeps color feedback and suppresses new travel and scale. On a touch screen test a quick tap, a cancelled gesture and selection persistence. Test both ends of a photo set and close the viewer before checking the page again.
+
+<details>
+<summary>Global / Styles → global-styles_custom · 29.7 states</summary>
+
+```css
+/* 29.7 · Shared descendant states. The leading text and target never move.
+   Only scope arrows inside text links. Lineup has its own controls. */
+:is(.button.is-link, .express-info_link, .craft_youtube) { transition: opacity .2s ease; }
+:is(.button.is-link, .express-info_link, .craft_youtube) > :is(.link-arrow_icon, .hero_arrow) {
+  transition: transform .2s ease-out;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(.button.is-link, .express-info_link, .craft_youtube):hover:not(:active):not([aria-disabled="true"]) > :is(.link-arrow_icon, .hero_arrow) {
+    transform: translateX(.375rem);
+  }
+}
+:is(.footer_link, .breadcrumb_item) { text-underline-offset: .1875rem; text-decoration-thickness: 1px; }
+.footer_social-icon[role="img"]:hover { color: var(--_theme---text--secondary); cursor: default; }
+a.footer_social-icon:active, .photoset_card-link:active .link-arrow_icon.is-reveal { opacity: .6; }
+.express_swatch.is-selected:is(:hover, :active) { box-shadow: inset 0 0 0 1.5px var(--neutral--ivory); }
+:is(.filter_chip.is-list-active, .gallery_page-link.w--current):is(:hover, :active) {
+  color: var(--_theme---text--alternate);
+  background-color: var(--neutral--ivory);
+}
+@media (hover:none) {
+  .express_swatch:not(.is-selected):hover:not(:active) { box-shadow: none; }
+  :is(.footer_link, .breadcrumb_item):hover:not(:active) { text-decoration: none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.button.is-link, .express-info_link, .craft_youtube) > :is(.link-arrow_icon, .hero_arrow) { transition: none; }
+}
+```
+
+</details>
+
+### Page load and scroll 29.8
+
+Keep the initial content visible. Preserve the existing case demonstration, Lineup behavior and functional loading states. Skip page-wide reveals, parallax and decorative scroll triggers in this pass. This keeps the critical loading path and the script bundle unchanged. Measure the published Home, Express, Gallery and Checkout separately on mobile and desktop, including Checkout with an actual configuration.
 
 ### Home hero photo (static layout history)
 
@@ -819,7 +856,7 @@ Observed 27 December 2026 on the superseded web encode (before the FFmpeg replac
 
 ### Craft process thumbnails
 
-Home's Paint, Lacquer and Polish highlights use three actual film frames as native Webflow Image elements (Paint is cropped to a 528 x 297 close-up to match the scale of Lacquer and Polish, which are 1280 x 720; WebP, 156,862 bytes total). `craft_step-body` wraps each thumbnail and the original `craft_step-content`. Desktop and tablet use a vertical body, full-width 16:9 thumbnails above the copy, a 1rem gap and Radius/medium (0.375rem). The native `craft_step-image-wrap` clips the absolutely positioned `craft_step-image` without changing size or aspect ratio. At 600–767 px the steps form three columns with 7∶5 crops above the labels. Below 600 px the 7∶6 image sits to the left of each number, heading and paragraph. At 393 px the thumbnail is approximately 120 × 103 px. The images are decorative and lazy-loaded. Home-only IX3 `Craft thumbnail hover` matches the Look card photo zoom: 100% to 105% and back, 300ms ease-out (0,0,0.58,1), targeting only the image within the hovered clipping wrapper. Reduced motion and mobile landscape/portrait disable the interaction. The existing Custom Work and Gallery interactions are unchanged. Confirm live hover transitions and clipping after publish. The three Figma Craft variants match the native Webflow structure. Verify the published layout at 320/375px, tablet and desktop before release. On 27 December 2026 Alexey confirmed the published film plays smoothly on repeat playback; first playback may buffer on a slow connection. Cloud delivery remains a separate open issue.
+Home's Paint, Lacquer and Polish highlights use three actual film frames as native Webflow Image elements (Paint is cropped to a 528 x 297 close-up to match the scale of Lacquer and Polish, which are 1280 x 720; WebP, 156,862 bytes total). `craft_step-body` wraps each thumbnail and the original `craft_step-content`. Desktop and tablet use a vertical body, full-width 16:9 thumbnails above the copy, a 1rem gap and Radius/medium (0.375rem). The native `craft_step-image-wrap` clips the absolutely positioned `craft_step-image` without changing size or aspect ratio. At 600–767 px the steps form three columns with 7∶5 crops above the labels. Below 600 px the 7∶6 image sits to the left of each number, heading and paragraph. At 393 px the thumbnail is approximately 120 × 103 px. The images are decorative and lazy-loaded. The film poster, all three frames and their dividers remain still. The three Figma Craft variants match the native Webflow structure. Verify the published layout at 320/375px, tablet and desktop before release. On 27 December 2026 Alexey confirmed the published film plays smoothly on repeat playback; first playback may buffer on a slow connection. Cloud delivery remains a separate open issue.
 
 
 ### Home Hero interaction history (29.3)
@@ -864,7 +901,7 @@ Hero Scroll experiment 29.3.06: reciprocal desktop hover/focus previews existing
 29.3.08 · Hero experiment C3: Alexey chose original compact horizontal benefit rows with five facts (Brand-new AirPods included; Painted by hand in our studio; 54 colors, 2 finishes; Custom designs made to order; 24-hour Express on business days). Facts sourced from existing Figma Home/Express/About/Custom copy. New supporting text: Make the things you carry every day unmistakably yours. Figma C3 3464:2711 updated; actual responsive variants to be synchronized after live QA. Webflow draft /experiments-hero-scroll: native paragraph text and separate semantic list HtmlEmbed #pc-hero-benefits (Lucide ISC inline SVG) as sibling after hero_content, desktop C3 grid from 1280px, five-column fact strip below CTA at 768–1279px, three-column 480–767px and two-column <=479px. Outside sticky container and unchanged controller. Scoped desktop H1 sizing addresses previous ineffective display utility override. Local Chrome fixture tests passed at 320,375,393,479,568,767,834,991,992,1024,1279,1280,1440,1920 with no horizontal overflow and all facts visible; desktop fit/clearance and controller mocked regression passed. Live Webflow and real iPhone QA pending; Home untouched, no publish or GitHub push.
 
 29.3.09 - C3 navigation refinement: Alexey chose facts after sticky CTA on mobile. Five native anchors (Express, About, Express, Custom, Shipping & Handling) link to verified published page paths. Whole fact clickable, 44px minimum target, Petrol icon hover, visible keyboard focus, reduced-motion support. Desktop stage center shifted left independently of the stationary fact rail, preserving lid clearance and the two-line heading. Removed portrait sticky CTA top gradient that could cover the description; retained reflection, native sticky and controller. Figma C3 3464:2711 prototype links and geometry updated; D3 sticky-fade study layers 3412:2426/2515 hidden. Webflow experiment CSS/HTML saved and verified exact; 14-width Chrome layout, link/focus/fade and mocked controller regressions passed. Published staging visual QA and final responsive Figma reconciliation pending; main Home unchanged, no publish or remote push.
-29.3.10-11 - Final C3 polish: Gallery lightbox-sized 48px hand cue (24px glyph), two 1.6s scale/glow pulses, existing dismissal and reduced motion preserved. Highlight labels Hanken Grotesk Light 300, icon and text share Petrol hover/focus transition; compressed desktop rail and adjusted vertical anchor. Alexey requested a subtle desktop headline increase (6.25vw to 6.4vw, 72-120px limits retained) and case slightly left (up to 10px additional shift, constrained by hit-area clearance). Figma C3 and cue set updated, Webflow experiment CSS saved and verified exact, local GitHub sync copy updated. 14-width layout fixture and link/accessibility/controller regression passed; actual published visual QA and final responsive Figma reconciliation pending. Home unchanged, no publication or remote push. Global hover consistency to be addressed in final style audit, not by ad hoc sitewide CSS.
+29.3.10-11 - Final C3 polish: Gallery lightbox-sized 48px hand cue (24px glyph), two 1.6s scale/glow pulses, existing dismissal and reduced motion preserved. Highlight labels Hanken Grotesk Light 300, the experiment used Petrol on hover (superseded by 29.7)/focus transition; compressed desktop rail and adjusted vertical anchor. Alexey requested a subtle desktop headline increase (6.25vw to 6.4vw, 72-120px limits retained) and case slightly left (up to 10px additional shift, constrained by hit-area clearance). Figma C3 and cue set updated, Webflow experiment CSS saved and verified exact, local GitHub sync copy updated. 14-width layout fixture and link/accessibility/controller regression passed; actual published visual QA and final responsive Figma reconciliation pending. Home unchanged, no publication or remote push. See 29.7 for the final interaction rules.
 
 29.3.12 - Alexey approved the 48px hand cue and requested a last micro-increase to the desktop H1: 6.5vw (72-120px cap). Promoted approved Hero Scroll experiment to Home draft: identical scoped CSS, semantic highlights embed, native existing Lottie, current controller, mobile head guard; retained Craft/Lineup loader, other Home sections and SEO, without experiment noindex. Canonical Figma section_hero variants Desktop/Tablet/Mobile/Landscape updated; facts use 1280+ right rail, 768-1279 five columns below CTA, 480-767 three columns, <=479 two columns with final full-width item. Layout fixture passed at 14 widths, link and controller tests passed. Published Home QA still required on real devices; final Hero-to-Craft spacing and breakpoint transition review remains on release checklist. New cross-site task: unify preloaders in style guide (reuse refined cue motion vocabulary, reduced motion, no layout jump); global hover review remains separate. No new files required by runtime besides existing Hero assets. Production CSS/JS mirror Designer embeds, not additional external loads.
 
