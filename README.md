@@ -609,7 +609,7 @@ Home (`.craft_film-image`) and About (`.about_image`) share `pod-candy-craft-pos
 *Contact us* intentionally opens `/contact` to showcase the “A little off track” 404 page for this concept store.
 
 The 404 visual uses a content-driven native `515 / 480` aspect ratio, `object-fit: cover` and `object-position: 50% 25%`. This crops the original 515 × 560 composition by approximately 20 px above and 60 px below at reference scale, primarily shortening the reflection. The top/bottom fades occupy 8% of the cropped height; the side fades remain unchanged. Shared section padding, width and image asset stay unchanged. Figma mirrors the crop at desktop, tablet and mobile; no viewport-height sizing or additional CSS/JS is needed.
-Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
+In the footer, Instagram and YouTube are currently display-only icons. Navbar and Footer WhatsApp links use the demo number
 +1 310 555 0194 (`https://wa.me/13105550194`). Set the URL in Webflow link settings only to avoid duplicate hrefs.
 
 ### Hover, click and tap 29.7
@@ -632,7 +632,8 @@ Primary and secondary buttons keep their existing states. The hand on the intera
 
 **Where to edit**
 
-- Use Webflow native states, variables and IX3 for direct styling, Play hover, Look cards and previous/next links. Avoid changing the gap or padding to move an arrow.
+- Use Webflow native states, variables and IX3 for direct styling, Play hover, Home Custom work cards and previous/next links. Avoid changing the gap or padding to move an arrow.
+- The original Webflow IX3 trigger does not attach to cards inserted later by Finsweet List. Restrict the native card interaction to Home and its Hero Scroll test page. Scope the shared card CSS to `.gallery_cards` for the dynamic grid. This covers the first and subsequent pages without rebinding scripts.
 - Keep shared parent-to-child rules, touch exceptions and selected-state protection in the existing Global / Styles component. The Home Hero / Styles Embed owns the fact icons and is mirrored in [css/hero-home.css](css/hero-home.css).
 - [css/lightbox.css](css/lightbox.css) is already served on the film and photo pages. It separates the Play triangle visually from the original circle and handles controls created by the Webflow Lightbox at runtime. It adds no script, font, image request or stylesheet request.
 - Reduced motion keeps color feedback and suppresses new travel and scale. On a touch screen test a quick tap, a cancelled gesture and selection persistence. Test both ends of a photo set and close the viewer before checking the page again.
@@ -654,7 +655,25 @@ Primary and secondary buttons keep their existing states. The hand on the intera
 }
 :is(.footer_link, .breadcrumb_item) { text-underline-offset: .1875rem; text-decoration-thickness: 1px; }
 .footer_social-icon[role="img"]:hover { color: var(--_theme---text--secondary); cursor: default; }
-a.footer_social-icon:active, .photoset_card-link:active .link-arrow_icon.is-reveal { opacity: .6; }
+a.footer_social-icon:active { opacity: .6; }
+/* Shared look cards. IX3 writes the Home arrow opacity inline.
+   The CMS grid also needs hover after Finsweet inserts a new page. */
+.photoset_card-link:active .link-arrow_icon.is-reveal { opacity: .6 !important; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .gallery_cards .gallery_photo { transition: transform .3s ease-out; }
+  .gallery_cards .link-arrow_icon.is-reveal {
+    transform: translateX(-.375rem);
+    transition: transform .2s ease-out, opacity .2s ease-out;
+  }
+  .gallery_cards .photoset_card-link:hover .gallery_photo { transform: scale(1.03); }
+  .gallery_cards .photoset_card-link:hover .link-arrow_icon.is-reveal {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce) {
+  .gallery_cards .photoset_card-link:hover .link-arrow_icon.is-reveal { opacity: 1; }
+}
 .express_swatch.is-selected:is(:hover, :active) { box-shadow: inset 0 0 0 1.5px var(--neutral--ivory); }
 :is(.filter_chip.is-list-active, .gallery_page-link.w--current):is(:hover, :active) {
   color: var(--_theme---text--alternate);
@@ -673,7 +692,39 @@ a.footer_social-icon:active, .photoset_card-link:active .link-arrow_icon.is-reve
 
 ### Page load and scroll 29.8
 
-Keep the initial content visible. Preserve the existing case demonstration, Lineup behavior and functional loading states. Skip page-wide reveals, parallax and decorative scroll triggers in this pass. This keeps the critical loading path and the script bundle unchanged. Measure the published Home, Express, Gallery and Checkout separately on mobile and desktop, including Checkout with an actual configuration.
+Keep initial content visible. Preserve the existing case demonstration, Lineup behavior and functional loading states. Skip page-wide reveals, parallax and decorative scroll triggers in this pass. No new authored JavaScript, libraries, external stylesheets or assets were added. Webflow changed how it splits its own scripts when the scope of the card interaction changed.
+
+### Published checks · 29 December 2026
+
+On [the published site](https://pod-candy.webflow.io/), the first and fifth Hero links brightened without an underline or translation. The current page kept its Petrol rule, the YouTube arrow moved 6 px and the Next Look arrow moved 6 px. Express showed separate hover and selected rings. Switching Petrol to Sapphire updated the checkout URL.
+
+Gallery had 42 items over four pages. The first version of the native hover worked on the original cards but missed dynamically loaded ones. After scoping the grid rules, Copper fade, Mint, Emerald and Titanium split all showed a 1.03 image scale and a visible arrow. The Standard filter returned 16 results. Both filtered pages passed, including Berry & cream on the last page. Home Custom work retained its native 1.03 zoom. The Copper fade viewer opened, advanced from photo 1 to 2 and closed. Its 48 px circles stayed fixed.
+
+Local Chromium checks covered Play dimensions at 11 widths (320–1920 px), mouse presses, emulated quick taps, cancellation, swipe, replacing an item in the list and reduced motion. Physical iPhone and keyboard checks remain separate. The saved-script Webflow audit reported zero issues. This check does not cover third-party runtime behavior.
+
+**PageSpeed Insights** · Each cell shows the median before and after publication, calculated per metric across three runs on the same route. LCP is in seconds and total blocking time is in milliseconds. These are lab measurements. No field data was available.
+
+| Page | Device | Performance | LCP (s) | TBT (ms) | CLS |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Home | Mobile | 99 → 99 | 2.0 → 2.0 | 20 → 0 | 0.003 → 0.003 |
+| Home | Desktop | 100 → 100 | 0.5 → 0.5 | 10 → 20 | 0.001 → 0.000 |
+| Express | Mobile | 87 → 93 | 3.3 → 3.2 | 0 → 0 | 0.003 → 0.003 |
+| Express | Desktop | 100 → 99 | 0.8 → 0.9 | 0 → 0 | 0.001 → 0.001 |
+| Gallery | Mobile | 91 → 95 | 3.0 → 2.6 | 130 → 100 | 0.007 → 0.007 |
+| Gallery | Desktop | 99 → 99 | 0.7 → 0.6 | 50 → 80 | 0.001 → 0.001 |
+| Checkout | Mobile | 52 → 55 | 6.4 → 5.9 | 0 → 0 | 0.586 → 0.586 |
+| Checkout | Desktop | 85 → 85 | 0.6 → 0.5 | 0 → 0 | 0.299 → 0.299 |
+
+| Route | Before | After | Critical chain entries |
+| --- | --- | --- | ---: |
+| Home | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/qku8erhmkfxflvhpb7bvt1) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/dfwy7s419poh1tgi89amk3) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/0bpe5gh1efhf1acglgza6x) | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/wsvsu6tuhf0jvwppctmk0f) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/kykaxiazyvjuqvz2szjxr1) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io/dvjqfexfnroqayiajk2t3e) | 9 → 10 |
+| Express | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/m619j1bw51egkwit3bud98) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/2xca0xd0tsvqlwb6zyhkcg) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/k2xjzcqu9ddne8z4u94nhx) | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/3skcyeplb531wqegsko76w) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/gijgdkaqgxtrh3n4ene9ma) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-express/62jp9ac1as3ujza5yomm62) | 6 → 4 |
+| Gallery | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/semyufcvw7eafsai96ih76) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/6zb1jz3xdwi36otesq0amq) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/s188iwiu4qyas3po61p6uo) | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/zo8ec9z45qwhrhyihcmrxe) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/zg9hb2xjc9b37nhg6200ax) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-gallery/qe8nheujheo6zedp0nnmdv) | 30 → 28 |
+| Checkout | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/klat64qu34xvd0v01m2hfv) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/z9trwfcczp41339qtx0kvg) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/rucp0e7wkvydq6tnr2s62r) | [1](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/ajuum4ej5yalgd0ymybf8k) · [2](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/r81vzp3fyxafumq3qtcdc7) · [3](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/iwl1ppe1dknaopazinzemu) | 6 → 4 |
+
+Critical chain counts include initial navigation in the third matching pair of Lighthouse dependency trees. Mobile and desktop counts matched. These counts cover only the critical tree. Home gained one generated Webflow script chunk. The other three routes dropped GSAP and CustomEase from the critical tree. Express desktop moved by one point with zero median TBT and stable CLS. The three final Gallery mobile scores were 95, 95 and 85, with 450 ms of blocking time in the slowest run. Recheck that variance before release.
+
+**Checkout follow-up.** Direct `/checkout` already had a large shift before the changes. A [separate check with the Express order parameters](https://pagespeed.web.dev/analysis/https-pod-candy-webflow-io-checkout/z332oio24exifqxmji4qp6) during this pass scored 74 mobile and 100 desktop. CLS was 0.003 and 0.001 respectively. Mobile LCP was still 6.3 s. Investigate the empty route and the speed of the configured route separately.
 
 ### Home hero photo (static layout history)
 
@@ -900,8 +951,8 @@ Hero Scroll experiment 29.3.06: reciprocal desktop hover/focus previews existing
 
 29.3.08 · Hero experiment C3: Alexey chose original compact horizontal benefit rows with five facts (Brand-new AirPods included; Painted by hand in our studio; 54 colors, 2 finishes; Custom designs made to order; 24-hour Express on business days). Facts sourced from existing Figma Home/Express/About/Custom copy. New supporting text: Make the things you carry every day unmistakably yours. Figma C3 3464:2711 updated; actual responsive variants to be synchronized after live QA. Webflow draft /experiments-hero-scroll: native paragraph text and separate semantic list HtmlEmbed #pc-hero-benefits (Lucide ISC inline SVG) as sibling after hero_content, desktop C3 grid from 1280px, five-column fact strip below CTA at 768–1279px, three-column 480–767px and two-column <=479px. Outside sticky container and unchanged controller. Scoped desktop H1 sizing addresses previous ineffective display utility override. Local Chrome fixture tests passed at 320,375,393,479,568,767,834,991,992,1024,1279,1280,1440,1920 with no horizontal overflow and all facts visible; desktop fit/clearance and controller mocked regression passed. Live Webflow and real iPhone QA pending; Home untouched, no publish or GitHub push.
 
-29.3.09 - C3 navigation refinement: Alexey chose facts after sticky CTA on mobile. Five native anchors (Express, About, Express, Custom, Shipping & Handling) link to verified published page paths. Whole fact clickable, 44px minimum target, Petrol icon hover, visible keyboard focus, reduced-motion support. Desktop stage center shifted left independently of the stationary fact rail, preserving lid clearance and the two-line heading. Removed portrait sticky CTA top gradient that could cover the description; retained reflection, native sticky and controller. Figma C3 3464:2711 prototype links and geometry updated; D3 sticky-fade study layers 3412:2426/2515 hidden. Webflow experiment CSS/HTML saved and verified exact; 14-width Chrome layout, link/focus/fade and mocked controller regressions passed. Published staging visual QA and final responsive Figma reconciliation pending; main Home unchanged, no publish or remote push.
-29.3.10-11 - Final C3 polish: Gallery lightbox-sized 48px hand cue (24px glyph), two 1.6s scale/glow pulses, existing dismissal and reduced motion preserved. Highlight labels Hanken Grotesk Light 300, the experiment used Petrol on hover (superseded by 29.7)/focus transition; compressed desktop rail and adjusted vertical anchor. Alexey requested a subtle desktop headline increase (6.25vw to 6.4vw, 72-120px limits retained) and case slightly left (up to 10px additional shift, constrained by hit-area clearance). Figma C3 and cue set updated, Webflow experiment CSS saved and verified exact, local GitHub sync copy updated. 14-width layout fixture and link/accessibility/controller regression passed; actual published visual QA and final responsive Figma reconciliation pending. Home unchanged, no publication or remote push. See 29.7 for the final interaction rules.
+29.3.09 - C3 navigation refinement: Alexey chose facts after sticky CTA on mobile. Five native anchors (Express, About, Express, Custom, Shipping & Handling) link to verified published page paths. Whole fact clickable, 44px minimum target, original Petrol hover (superseded by 29.7), visible keyboard focus, reduced-motion support. Desktop stage center shifted left independently of the stationary fact rail, preserving lid clearance and the two-line heading. Removed portrait sticky CTA top gradient that could cover the description; retained reflection, native sticky and controller. Figma C3 3464:2711 prototype links and geometry updated; D3 sticky-fade study layers 3412:2426/2515 hidden. Webflow experiment CSS/HTML saved and verified exact; 14-width Chrome layout, link/focus/fade and mocked controller regressions passed. Published staging visual QA and final responsive Figma reconciliation pending; main Home unchanged, no publish or remote push.
+29.3.10-11 - Final C3 polish: Gallery lightbox-sized 48px hand cue (24px glyph), two 1.6s scale/glow pulses, existing dismissal and reduced motion preserved. Highlight labels used Hanken Grotesk Light 300. The experiment used Petrol on hover (superseded by 29.7). Compressed the desktop rail and adjusted vertical anchor. Alexey requested a subtle desktop headline increase (6.25vw to 6.4vw, 72-120px limits retained) and case slightly left (up to 10px additional shift, constrained by hit-area clearance). Figma C3 and cue set updated, Webflow experiment CSS saved and verified exact, local GitHub sync copy updated. 14-width layout fixture and link/accessibility/controller regression passed; actual published visual QA and final responsive Figma reconciliation pending. Home unchanged, no publication or remote push. See 29.7 for the final interaction rules.
 
 29.3.12 - Alexey approved the 48px hand cue and requested a last micro-increase to the desktop H1: 6.5vw (72-120px cap). Promoted approved Hero Scroll experiment to Home draft: identical scoped CSS, semantic highlights embed, native existing Lottie, current controller, mobile head guard; retained Craft/Lineup loader, other Home sections and SEO, without experiment noindex. Canonical Figma section_hero variants Desktop/Tablet/Mobile/Landscape updated; facts use 1280+ right rail, 768-1279 five columns below CTA, 480-767 three columns, <=479 two columns with final full-width item. Layout fixture passed at 14 widths, link and controller tests passed. Published Home QA still required on real devices; final Hero-to-Craft spacing and breakpoint transition review remains on release checklist. New cross-site task: unify preloaders in style guide (reuse refined cue motion vocabulary, reduced motion, no layout jump); global hover review remains separate. No new files required by runtime besides existing Hero assets. Production CSS/JS mirror Designer embeds, not additional external loads.
 
