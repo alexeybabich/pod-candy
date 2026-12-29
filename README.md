@@ -318,7 +318,7 @@ To add a look to a filter, fill in its Filter Tags.
 
 Gallery Template's native `photoset_actions` holds the two guarded links with no configured destination, `data-pc-flow-action`, `aria-disabled="true"` and `tabindex="-1"`. The row has `data-pc-flow-content`; a sibling supporting-text error message has `data-pc-flow-error` and `role="alert"`. The page head uses the Express readiness bootstrap (without the `pc-wait` or `pc-loading` classes) after the existing lightbox stylesheet and Finsweet script; it handles loader failure and no-JavaScript states. The page footer retains the deferred loader.
 
-`look.js` accepts only a valid published `/looks/<slug>` route (optional trailing slash), constructs `/checkout?from=look&look=<slug>` and `/custom?from=look&look=<slug>`, then calls `flow.ready(2)`. Invalid paths, missing actions and script errors never unlock the links. Only the action row is replaced on failure; the native CMS images, lightbox and Previous / Next continue to work. Checkout and Custom validate the slug against their own CMS data before advancing.
+`look.js` accepts only a valid published `/looks/<slug>` route (optional trailing slash), constructs `/checkout?from=look&look=<slug>` and `/custom?from=look&look=<slug>`, then calls `flow.ready(2)`. Invalid paths, missing actions and script errors never unlock the links. If the order script fails, only the action row is replaced. CMS images and Previous / Next links remain available. The lightbox requires the Webflow runtime. Checkout and Custom validate the slug against their own CMS data before advancing.
 
 ### Look pages: Previous / Next (Finsweet List Previous Next)
 
@@ -887,9 +887,25 @@ The 600 px split falls inside Mobile Landscape. Short landscape windows also req
 
 ## Release verification
 
-Before marking v1.0.0, verify the published staging site against Figma and the repository documentation. Check desktop, tablet and mobile layouts, including 375 px and extended compatibility at 320 px, Gallery pagination at enlarged root font sizes (18/20 px), Express palette scrolling and Order Now, and Checkout payment fields. Test Express and Gallery order flows, Custom requests, Order Confirmation, navigation, keyboard focus and reduced motion. Check that the correct selection and price persist through the order flow, including slow connections. The Checkout customer details are fictional demonstration data (Max Cherry); no real payment is processed.
+### v1.0.0 · 29 December 2026
 
-Keep the historical performance figures above as dated lab results; they do not certify performance after subsequent changes. Final verification and the v1.0.0 release are separate from updating this README.
+[Demo](https://pod-candy.webflow.io/) · [Figma 1.0.0](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2620-2&version-id=2438451916029212615) · [Releases](https://github.com/alexeybabich/pod-candy/releases)
+
+Pod Candy is a portfolio demo. Checkout uses fictional customer details, including Max Cherry. The demo takes no payment and places no real order. Webflow Designer owns the page structure, CMS bindings and native interactions. This repository contains the custom code and integration instructions. The local server supplies those assets to Webflow.
+
+The nine JavaScript files used by the demo under `/code/js/` and `/code/css/lightbox.css` matched the repository byte for byte. The embedded preloader and Home Hero styles matched after normalizing line endings. The embedded Hero controller differed only in the punctuation of its opening comment. The Hero regression tests passed.
+
+#### With JavaScript disabled
+
+Chrome rendered saved HTML and styles from the public demo at 320, 375, 393, 834 and 1366 px. The 14 URL cases included two CMS looks, Checkout with and without an Express selection, and the intentional Contact 404. None of the 70 renders had horizontal page overflow. This check used local replay, so it does not measure network behavior.
+
+- Home showed the static case and linked the film to YouTube. The mobile menu opened and closed at 393 px. Gallery displayed 12 linked cards and a next-page link.
+- Express, both looks, Custom, both Checkout URLs and Confirmation showed an error. Links to the next order step stayed disabled. Payment controls and the receipt stayed hidden.
+- JavaScript is required to filter Gallery, open the photo viewer or configure an order. Choosing a filter can check the radio button without changing the cards. Custom still accepts draft text locally, with no active deposit button. The Checkout breadcrumb remains visible but has no product destination. Reloading cannot help while scripting is disabled.
+
+#### Follow-up for v1.1.0
+
+Revisit the no-script messages and inactive controls. Repeat the Express, Gallery and Custom flows through Confirmation. Compare direct Checkout with an Express handoff for layout shifts and mobile loading time. Include slow connections, partial script failures, keyboard focus and physical iPhone gestures. The dated lab results above describe the runs shown and do not guarantee future scores.
 
 ## License
 
