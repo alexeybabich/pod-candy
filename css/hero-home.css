@@ -249,8 +249,6 @@
 /* The narrow landscape interval shares the phone rail between 480 and 647 px. */
 @media (min-width:480px) and (max-width:647.98px) {
   .section_hero .hero_benefits {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 1rem;font-size:.9375rem;line-height:1.3125rem}
-  .section_hero .hero_benefit.is-delivery {grid-column:1 / -1}
-  .section_hero .hero_benefit-link.is-delivery {flex-direction:row;align-items:center;column-gap:.875rem}
   .section_hero .hero_benefit-icon {width:2rem;height:2rem}
 }
 @media (prefers-reduced-motion:reduce) {
