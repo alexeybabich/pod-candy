@@ -99,7 +99,7 @@ Use one external `loader.js` tag with `defer` in each of the six page footers li
 Shared CSS lives in the **Global / Styles** component, present on every page and visible in the Designer canvas. Native Webflow styling remains the first choice.
 
 - `global-styles_default`: unmodified Client-First baseline, including keyboard focus and the single site-wide text selection rule (with Firefox support).
-- `global-styles_custom`: project-wide rules, including stable scrollbar space, active navigation underline, popover scroll locking and animation, reduced motion for hovers and loading states, and the shared customizable select UI (`appearance: base-select`, dark picker, accent highlight and checkmark, standard picker icon states). Browsers without base-select support retain native selects.
+- `global-styles_custom`: project-wide rules, including stable scrollbar space, current navigation label color, popover scroll locking and animation, reduced motion for hovers and loading states, and the shared customizable select UI (`appearance: base-select`, dark picker, accent highlight and checkmark, standard picker icon states). Browsers without base-select support retain native selects.
 - **Express CSS**: a local Embed inside `section_express` contains the Matte-switch keyboard focus and model-select-specific native fallback and chevron styling.
 - **Global / Navbar**: structure, native styles and the small local script that resets and closes the mobile popover; no CSS Embed.
 - **Page head**: critical first-frame loading-state styles, when required. Home also contains the [600–767 px rules](#responsive-layout-295) and an early Hero overflow guard. Keep other section-specific CSS in its local Embed and script-generated CSS with the relevant feature in GitHub / Webflow Cloud.
@@ -618,8 +618,8 @@ The [Home facts](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?n
 
 | Target | Pointer hover | Press and tap |
 | --- | --- | --- |
-| Navigation | Brighten the label. The Petrol underline identifies only the current page. | Dim the link until release. |
-| Footer links and breadcrumbs | Light text with a thin underline. | Dim to 60%. Keep the target fixed. |
+| Navigation | Brighten the label. The current page keeps a light label without a line. | Dim the link until release. |
+| Footer text links, phone and breadcrumbs | Match the white Home highlight hover over 200 ms. | Use 76% Ivory until release. Keep the target and label fixed. |
 | Text links with arrows and Look pager | Move only the arrow 6 px in the direction of travel over 200 ms. | Dim the link. The label and hit area stay put. |
 | Five Home highlights | The whole row is a link. Lighten the text and icon without underlining or moving either. | Use the primary button’s 76% tone. Only the icon shrinks to 90% over 250 ms. |
 | Play, film close and photo controls | Brighten the outline and raise the fill from 6% to about 12%. | Shrink only the glyph to 90%. Keep the target and ring at full size. |
@@ -632,6 +632,7 @@ Primary and secondary buttons keep their existing states. The hand on the intera
 
 **Where to edit**
 
+- [Text links](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=3564-3527) use color without underlines. The native All Links tag and `text-style-link` remove default decoration. The current menu item retains its primary text color and `aria-current`. Footer links and breadcrumbs keep their secondary resting tone. The phone keeps its original light tone. Use the same hover and pressed color variables as `hero_benefit-link`. On touch, revert to the resting color when the press ends. Keyboard focus and form-control borders are unchanged.
 - Use Webflow native states, variables and IX3 for direct styling, Play hover, Home Custom work cards and previous/next links. Avoid changing the gap or padding to move an arrow.
 - The original Webflow IX3 trigger does not attach to cards inserted later by Finsweet List. Restrict the native card interaction to Home and its Hero Scroll test page. Scope the shared card CSS to `.gallery_cards` for the dynamic grid. This covers the first and subsequent pages without rebinding scripts.
 - Keep shared parent-to-child rules, touch exceptions and selected-state protection in the existing Global / Styles component. The Home Hero / Styles Embed owns the fact icons and is mirrored in [css/hero-home.css](css/hero-home.css).
@@ -653,7 +654,6 @@ Primary and secondary buttons keep their existing states. The hand on the intera
     transform: translateX(.375rem);
   }
 }
-:is(.footer_link, .breadcrumb_item) { text-underline-offset: .1875rem; text-decoration-thickness: 1px; }
 .footer_social-icon[role="img"]:hover { color: var(--_theme---text--secondary); cursor: default; }
 a.footer_social-icon:active { opacity: .6; }
 /* Shared look cards. IX3 writes the Home arrow opacity inline.
@@ -681,9 +681,11 @@ a.footer_social-icon:active { opacity: .6; }
 }
 @media (hover:none) {
   .express_swatch:not(.is-selected):hover:not(:active) { box-shadow: none; }
-  :is(.footer_link, .breadcrumb_item):hover:not(:active) { text-decoration: none; }
+  :is(.footer_link, .breadcrumb_item):hover:not(:active) { color: var(--_theme---text--secondary); }
+  :is(.footer_phone, .text-style-link):hover:not(:active) { color: var(--_theme---link--primary); }
 }
 @media (prefers-reduced-motion:reduce) {
+  :is(.footer_link, .footer_phone, .breadcrumb_item, .text-style-link),
   :is(.button.is-link, .express-info_link, .craft_youtube) > :is(.link-arrow_icon, .hero_arrow) { transition: none; }
 }
 ```
@@ -696,9 +698,11 @@ Keep initial content visible. Preserve the existing case demonstration, Lineup b
 
 ### Published checks · 29 December 2026
 
-On [the published site](https://pod-candy.webflow.io/), the first and fifth Hero links brightened without an underline or translation. The current page kept its Petrol rule, the YouTube arrow moved 6 px and the Next Look arrow moved 6 px. Express showed separate hover and selected rings. Switching Petrol to Sapphire updated the checkout URL.
+On [the published site](https://pod-candy.webflow.io/), the first and fifth Hero links brightened without an underline or translation. The YouTube arrow and the Next Look arrow each moved 6 px. Express showed separate hover and selected rings. Switching Petrol to Sapphire updated the checkout URL.
 
 Gallery had 42 items over four pages. The first version of the native hover worked on the original cards but missed dynamically loaded ones. After scoping the grid rules, Copper fade, Mint, Emerald and Titanium split all showed a 1.03 image scale and a visible arrow. The Standard filter returned 16 results. Both filtered pages passed, including Berry & cream on the last page. Home Custom work retained its native 1.03 zoom. The Copper fade viewer opened, advanced from photo 1 to 2 and closed. Its 48 px circles stayed fixed.
+
+**Text-link follow-up.** A published desktop check found no underlines on 193 links across Home, Express and Copper fade. The footer links, phone, breadcrumb and Hero highlight all reached white over 200 ms. The current Express menu label stayed light without a shadow. A local Chromium fixture using the saved Webflow states checked press and release at 1280 px and emulated taps at 393 px. The Lighthouse series below predates this color-only follow-up.
 
 Local Chromium checks covered Play dimensions at 11 widths (320–1920 px), mouse presses, emulated quick taps, cancellation, swipe, replacing an item in the list and reduced motion. Physical iPhone and keyboard checks remain separate. The saved-script Webflow audit reported zero issues. This check does not cover third-party runtime behavior.
 
