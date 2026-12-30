@@ -6,6 +6,10 @@ Everything that can be done natively in Webflow is done natively. This repositor
 
 **Live site:** [pod-candy.webflow.io](https://pod-candy.webflow.io). Pod Candy is not a real store: nothing can be bought, the contacts are fictional, and the site is kept out of search engines on purpose.
 
+Independent concept project, not affiliated with or endorsed by Apple Inc. Apple and AirPods are trademarks of Apple Inc.
+
+Designed and built by [Alexey Babich](https://alexeybabich.com/?utm_source=github&utm_campaign=podcandy).
+
 ## Design system and handoff
 
 - **[Figma — Pod Candy](https://www.figma.com/design/E1LmjfQAaayxJQpOYliTXl/Pod-Candy?node-id=2620-2):** Read me, Foundations, Components, responsive prototypes, specifications and Style Guide. `Experiments · Icons` is retained as a design archive, not a source of approved production styles.
@@ -915,7 +919,7 @@ Revisit the no-script messages and inactive controls. Repeat the Express, Galler
 
 ## License
 
-[MIT](LICENSE) © 2026 Alexey Babich
+Code: [MIT](LICENSE) © 2026 Alexey Babich. Images and video: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Pod Candy by Alexey Babich". Embedded fonts and Lucide icons keep their own licenses.
 
 ### The Craft film
 
